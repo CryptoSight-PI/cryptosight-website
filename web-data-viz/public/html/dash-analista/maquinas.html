@@ -1232,7 +1232,7 @@ function atualizardash(){
             }
         }
 
-        fetch(`${linkPicos}/janelas/${janela}/picos.json`).then(resposta =>
+        fetch(`${linkPicos}/janelas/${janela}/picos.json` , {cache: "no-cache"}).then(resposta =>
         resposta.json()).then(dados => {
 
             let cores = {
@@ -1291,9 +1291,16 @@ function atualizardash(){
                         let mesmaBarra = false;
 
                         if (janela == "24h") {
-                            mesmaBarra = new Date(dados.dados[i].timestamp).getTime() == horas[t];                             
+                            let dataPico = new Date(dados.dados[i].timestamp);
+                            let dataBarra = new Date(horas[t]);
+
+                            mesmaBarra = dataPico.getFullYear() == dataBarra.getFullYear()
+                                && dataPico.getMonth() == dataBarra.getMonth()
+                                && dataPico.getDate() == dataBarra.getDate()
+                                && dataPico.getHours() == dataBarra.getHours();
+
                         } else {
-                            mesmaBarra = new Date(dados.dados[i].timestamp).toDateString() == new Date(horas[t]).toDateString(); 
+                            mesmaBarra = new Date(dados.dados[i].timestamp).toDateString() == new Date(horas[t]).toDateString();
                         }
 
                         if (mesmaBarra && dados.dados[i].componente == nomes[c]) {
