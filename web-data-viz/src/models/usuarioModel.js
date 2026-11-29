@@ -1,9 +1,9 @@
 var database = require("../database/config");
 
-function autenticar(email, senha) {
-    var sql = `select id, nome, email, cargo, id_empresa as idEmpresa
-               from usuario where email = ? and senha = ?;`;
-    return database.executar(sql, [email, senha]);
+function autenticar(email) {
+    var sql = `select id, nome, email, cargo, senha, id_empresa as idEmpresa
+               from usuario where email = ?;`;
+    return database.executar(sql, [email]);
 }
 
 function buscarPorId(id) {

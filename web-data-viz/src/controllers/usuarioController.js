@@ -1,5 +1,5 @@
 var usuarioModel = require("../models/usuarioModel");
-
+var bcrypt = require("bcryptjs");
 
 
 async function validarAdmin(idSolicitante) {
@@ -42,9 +42,11 @@ function autenticar(req, res) {
         return res.status(400).send("Preencha todos os campos");
     }
 
-    usuarioModel.autenticar(email, senha)
+    usuarioModel.autenticar(email)
         .then(function (resultado) {
-            if (resultado.length == 1) {
+            if (resultado.length == 1 && resultado[0].senha && bcrypt.compareSync(senha, resultado[0].senha)) {
+                var usuario = resultado[0];
+                delete usuario.senha;
                 res.json(resultado[0]);
             } else {
                 res.status(403).send("Email e/ou senha inválido(s)");
@@ -72,7 +74,8 @@ async function cadastrarSuperAdmin(req, res) {
         if (r[0].total > 1) {
             return res.status(403).send("Essa empresa já possui um Super Admin");
         }
-        await usuarioModel.cadastrarSuperAdmin(nome, cpf, email, senha, idEmpresa);
+        var hash = bcrypt.hashSync(senha, 10);
+        await usuarioModel.cadastrarSuperAdmin(nome, cpf, email, hash , idEmpresa);
         res.json({ ok: true });
     } catch (e) { erro(res, e); }
 }
@@ -131,7 +134,8 @@ async function finalizarCadastro(req, res) {
     }
 
     try {
-        var r = await usuarioModel.finalizarCadastro(cpf, senha);
+        var hash = bcrypt.hashSync(senha, 10);
+        var r = await usuarioModel.finalizarCadastro(cpf, hash);
         if (r.affectedRows == 0) {
             return res.status(404).send("Cadastro não encontrado ou já finalizado");
         }
