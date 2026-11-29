@@ -23,6 +23,20 @@ function fetchMedicaoRede(farmId = 1, period = '30d') {
   });
 }
 
+function fetchEficienciaAgg(farmId = 1, period = '30d') {
+  return fetch(`${API_BASE}/noc/eficiencia_agg/${farmId}?period=${encodeURIComponent(period)}`).then(res => {
+    if (!res.ok) throw new Error('Erro ao buscar eficiencia agregada');
+    return res.json();
+  });
+}
+
+function fetchMedicaoRedeAgg(farmId = 1, period = '30d') {
+  return fetch(`${API_BASE}/noc/medicao_rede_agg/${farmId}?period=${encodeURIComponent(period)}`).then(res => {
+    if (!res.ok) throw new Error('Erro ao buscar medicao_rede agregada');
+    return res.json();
+  });
+}
+
 function fetchFarmsByCompany(companyId = 1) {
   return fetch(`${API_BASE}/farms/list/${companyId}`).then(res => {
     if (!res.ok) throw new Error('Erro ao buscar farms');
@@ -35,5 +49,7 @@ window.nocService = {
   fetchKPIs,
   fetchEficiencia,
   fetchMedicaoRede,
+  fetchEficienciaAgg,
+  fetchMedicaoRedeAgg,
   fetchFarmsByCompany
 };

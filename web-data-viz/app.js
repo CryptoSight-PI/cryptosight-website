@@ -7,6 +7,23 @@ var caminho_env = ambiente_processo === 'producao' ? '.env' : '.env.dev';
 // A sintaxe do operador ternário é: condição ? valor_se_verdadeiro : valor_se_falso
 
 require("dotenv").config({ path: caminho_env });
+// Ensure CHAVE_GEMINI is available: when running in 'desenvolvimento' the .env.dev
+// may leave CHAVE_GEMINI empty. Prefer the value from .env when present.
+try {
+  const fs = require('fs');
+  const dotenv = require('dotenv');
+  if (!process.env.CHAVE_GEMINI || process.env.CHAVE_GEMINI.trim() === '') {
+    const prodPath = '.env';
+    if (fs.existsSync(prodPath)) {
+      const prodEnv = dotenv.parse(fs.readFileSync(prodPath));
+      if (prodEnv.CHAVE_GEMINI && prodEnv.CHAVE_GEMINI.trim() !== '') {
+        process.env.CHAVE_GEMINI = prodEnv.CHAVE_GEMINI;
+      }
+    }
+  }
+} catch (e) {
+  // ignore
+}
 
 var express = require("express");
 var cors = require("cors");
@@ -31,7 +48,7 @@ var dispositivosRouter = require("./src/routes/dispositivos");
 var farmsRouter = require("./src/routes/farms");
 var sessoesRouter = require("./src/routes/sessoes");
 var nocRouter = require("./src/routes/noc");
-// var bobIARouter = require("./src/routes/bobAIRoute");
+var bobIARouter = require("./src/routes/bobAIRoute");
 
 // var poolApiRouter = require("./src/routes/pool-api");
 
@@ -51,7 +68,7 @@ app.use("/dispositivos", dispositivosRouter);
 app.use("/farms", farmsRouter);
 app.use("/sessoes" , sessoesRouter);
 app.use("/noc", nocRouter);
-// app.use("/bobIA", bobIARouter);
+app.use("/bobIA", bobIARouter);
 
 
 app.listen(PORTA_APP, function () {

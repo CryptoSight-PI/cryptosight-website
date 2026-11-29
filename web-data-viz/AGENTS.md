@@ -36,7 +36,32 @@ Where to look for more context
 - DB helper and connection: web-data-viz/src/database/config.js
 - SQL schema: web-data-viz/src/database/script-tabelas.sql
 - Scripts & dependencies: web-data-viz/package.json
+WebSocket support (optional)
+- A new client skeleton exists at web-data-viz/public/js/noc-ws.js. It is a small wrapper that
+  connects to a WebSocket endpoint (default ws://localhost:3333/ws) and emits messages
+  received from the server. It is NOT enabled by default in the UI; the current dashboard
+  continues to use polling. The WS client is provided so a future change can swap polling
+  for push updates with minimal code changes.
+
+How to enable WS later (notes for the next engineer)
+- The WS client exposes window.nocWs.connectNocWebSocket({url, onMessage, onOpen, onClose}).
+- The server should emit messages with a JSON payload containing a `type` field
+  (e.g. 'kpi', 'eficiencia', 'medicao') and a `data` field with the same shape the
+  polling endpoints currently return. Example payloads:
+  - { type: 'kpi', data: { shares_aceitos: 123, pct_shares_rejeitados: 2.3, ... } }
+  - { type: 'eficiencia', data: [ { timestamp_medicao: '...', hashrate: 12, ... }, ... ] }
+  - { type: 'medicao', data: [ { timestamp_medicao: '...', latencia_pool: 120, ... }, ... ] }
+- The client can call connectNocWebSocket and in onMessage update the charts/KPIs
+  the same way the current polling code does. Because the polling remains active, the
+  WS implementation can be deployed and tested independently.
+
+BobIA / Gemini
+- To enable BobIA (Gemini 2.5) place your API key in web-data-viz/.env or web-data-viz/.env.dev as:
+  - CHAVE_GEMINI=SEU_TOKEN_GEMINI
+  The server exposes a simple endpoint: POST /bobIA/perguntar which accepts JSON { pergunta: string }
+  and forwards the question to the Google Generative Language API using the provided token.
+- The frontend already calls this endpoint when the user clicks "Consultar Agente". If the token is not present
+  the server will respond with a fallback message and the UI will show a local 3-step remediation plan.
 If you need to change behaviour
 - Prefer small edits: switch the ambiente_processo literal in app.js or make dotenv load a specific file via an environment variable wrapper. Keep changes minimal and document them here.
 Database schema (used by the application)
-
