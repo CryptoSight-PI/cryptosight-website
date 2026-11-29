@@ -1,5 +1,6 @@
 var usuarioModel = require("../models/usuarioModel");
 var bcrypt = require("bcryptjs");
+var database = require("../database/config");
 
 
 async function validarAdmin(idSolicitante) {
@@ -43,14 +44,29 @@ function autenticar(req, res) {
     }
 
     usuarioModel.autenticar(email)
-        .then(function (resultado) {
-            if (resultado.length == 1 && resultado[0].senha && bcrypt.compareSync(senha, resultado[0].senha)) {
-                var usuario = resultado[0];
-                delete usuario.senha;
-                res.json(resultado[0]);
-            } else {
-                res.status(403).send("Email e/ou senha inválido(s)");
+        .then(async function (resultado) {
+            if (resultado.length != 1 || !resultado[0].senha) {
+                return res.status(403).send("Email e/ou senha inválido(s)");
             }
+
+            var usuario = resultado[0];
+            var confere = false;
+
+            if (usuario.senha.startsWith("$2")) {
+                confere = bcrypt.compareSync(senha, usuario.senha);
+            } else if (usuario.senha == senha) {
+                // conta antiga: aceita e converte para hash
+                confere = true;
+                await database.executar("update usuario set senha = ? where id = ?",
+                    [bcrypt.hashSync(senha, 10), usuario.id]);
+            }
+
+            if (!confere) {
+                return res.status(403).send("Email e/ou senha inválido(s)");
+            }
+
+            delete usuario.senha;
+            res.json(usuario);
         })
         .catch(function (e) { erro(res, e); });
 }
