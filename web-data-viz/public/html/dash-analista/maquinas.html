@@ -103,7 +103,10 @@
 
         
         <div id="kpiPrev" class="rounded-2xl border border-[#207F70] bg-[#0C1F19] border-t-[3px] border-solid p-2.5 sm:p-4 transition-transform duration-300 hover:scale-103 min-w-0">
-            <p class="text-sm text-white truncate">Próxima falha prevista</p>
+            <div class="flex items-center justify-between gap-2">
+                <p class="text-sm text-white truncate">Próxima falha prevista</p>
+                <span id="confianca_prev" style="display:none" class="text-[10px] px-2 py-0.5 rounded-full border whitespace-nowrap"></span>
+            </div>
             <p id="previsao_horas" class="font-space-mono font-bold text-2xl sm:text-3xl mt-2 truncate">...</p>
             <p id="previsao_detalhe" class="text-xs text-[#A0B5AC] mt-2 truncate whitespace-nowrap">componente - valor - timestamp</p>
             <div class="mt-auto pt-1">
@@ -1142,6 +1145,33 @@ function atualizardash(){
                 } else {
                     previsao_horas.innerHTML = "Nenhum risco";
                     previsao_detalhe.innerHTML = "Sem tendência de falha nos próximos 7 dias";
+                }
+
+                let confiancaPrev = document.getElementById("confianca_prev");
+                let alvo = critico || falha;  
+
+                if (!alvo || (critico && critico.tendencia_critica == "dano_atingido")) {
+                    confiancaPrev.style.display = "none";
+                } else {
+                    let qualidade = alvo.qualidade_tendencia;
+                    let cor = "#FF5269";
+                    let texto = "Pouco confiável";
+                    let icone = "fa-triangle-exclamation";
+
+                    if (qualidade == "boa") {
+                        cor = "#00E6A6";
+                        texto = "Confiável";
+                        icone = "fa-circle-check";
+                    } else if (qualidade == "moderada") {
+                        cor = "#FFB000";
+                        texto = "Moderada";
+                        icone = "fa-circle-half-stroke";
+                    }
+
+                    confiancaPrev.style.display = "";
+                    confiancaPrev.style.color = cor;
+                    confiancaPrev.style.borderColor = cor;
+                    confiancaPrev.innerHTML = `<i class="fa-solid ${icone} mr-1"></i>${texto}`;
                 }
 
                 previsao_horas.style.color = corPrev;
