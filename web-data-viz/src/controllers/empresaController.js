@@ -1,4 +1,6 @@
 var empresaModel = require("../models/empresaModel");
+var bcrypt = require("bcryptjs");
+var database = require("../database/config");
 
 function buscarPorCnpj(req, res) {
   var cnpj = req.query.cnpj;
@@ -54,7 +56,7 @@ function cadastrar(req, res) {
               empresaModel.cadastrarEndereco(cep, uf, cidade, bairro, logradouro, numero, complemento, sede)
                 .then(function (resultadoEndereco) {
                   var idEndereco = resultadoEndereco.insertId;
-                  empresaModel.cadastrar(razaoSocial, telefone, email, nomeFantasia, cnpj, senha, idEndereco)
+                  empresaModel.cadastrar(razaoSocial, telefone, email, nomeFantasia, cnpj, bcrypt.hashSync(senha, 10), idEndereco)
                     .then(function (resultadoEmpresa) {
                       res.status(201).json({ idEmpresa: resultadoEmpresa.insertId });
                     })
@@ -91,25 +93,36 @@ function autenticarEmpresa(req, res) {
         res.status(400).send("Sua senha está indefinida!");
     } else {
 
-        empresaModel.autenticarEmpresa(cnpj, senha)
-            .then(function (resultadoAutenticar) {
-                if (resultadoAutenticar.length == 1) {
-                    res.json({
-                        id: resultadoAutenticar[0].id,
-                        cnpj: resultadoAutenticar[0].cnpj,
-                        nomeFantasia: resultadoAutenticar[0].nome_fantasia,
-                        senha: resultadoAutenticar[0].senha
-                    });
-                } else if (resultadoAutenticar.length == 0) {
-                    res.status(403).send("CNPJ e/ou senha inválido(s)");
-                } else {
-                    res.status(403).send("Mais de um   com o mesmo login e senha!");
-                }
-            })
-            .catch(function (erro) {
-                console.log(erro);
-                res.status(500).json(erro.sqlMessage);
+        empresaModel.autenticarEmpresa(cnpj).then(async function (resultadoAutenticar) {
+            if (resultadoAutenticar.length != 1) {
+                return res.status(403).send("CNPJ e/ou senha inválido(s)");
+            }
+
+            var empresa = resultadoAutenticar[0];
+            var confere = false;
+
+            if (empresa.senha && empresa.senha.startsWith("$2")) {
+                confere = bcrypt.compareSync(senha, empresa.senha);
+            } else if (empresa.senha == senha) {
+                confere = true;
+                await database.executar("update empresa set senha = ? where id = ?",
+                    [bcrypt.hashSync(senha, 10), empresa.id]);
+            }
+
+            if (!confere) {
+                return res.status(403).send("CNPJ e/ou senha inválido(s)");
+            }
+
+            res.json({
+                id: empresa.id,
+                cnpj: empresa.cnpj,
+                nomeFantasia: empresa.nome_fantasia
             });
+        })
+        .catch(function (erro) {
+            console.log(erro);
+            res.status(500).json(erro.sqlMessage);
+        });
           }
 }
 

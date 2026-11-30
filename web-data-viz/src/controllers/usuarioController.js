@@ -1,5 +1,6 @@
 var usuarioModel = require("../models/usuarioModel");
-
+var bcrypt = require("bcryptjs");
+var database = require("../database/config");
 
 
 async function validarAdmin(idSolicitante) {
@@ -42,13 +43,30 @@ function autenticar(req, res) {
         return res.status(400).send("Preencha todos os campos");
     }
 
-    usuarioModel.autenticar(email, senha)
-        .then(function (resultado) {
-            if (resultado.length == 1) {
-                res.json(resultado[0]);
-            } else {
-                res.status(403).send("Email e/ou senha inválido(s)");
+    usuarioModel.autenticar(email)
+        .then(async function (resultado) {
+            if (resultado.length != 1 || !resultado[0].senha) {
+                return res.status(403).send("Email e/ou senha inválido(s)");
             }
+
+            var usuario = resultado[0];
+            var confere = false;
+
+            if (usuario.senha.startsWith("$2")) {
+                confere = bcrypt.compareSync(senha, usuario.senha);
+            } else if (usuario.senha == senha) {
+                // conta antiga: aceita e converte para hash
+                confere = true;
+                await database.executar("update usuario set senha = ? where id = ?",
+                    [bcrypt.hashSync(senha, 10), usuario.id]);
+            }
+
+            if (!confere) {
+                return res.status(403).send("Email e/ou senha inválido(s)");
+            }
+
+            delete usuario.senha;
+            res.json(usuario);
         })
         .catch(function (e) { erro(res, e); });
 }
@@ -72,7 +90,8 @@ async function cadastrarSuperAdmin(req, res) {
         if (r[0].total > 1) {
             return res.status(403).send("Essa empresa já possui um Super Admin");
         }
-        await usuarioModel.cadastrarSuperAdmin(nome, cpf, email, senha, idEmpresa);
+        var hash = bcrypt.hashSync(senha, 10);
+        await usuarioModel.cadastrarSuperAdmin(nome, cpf, email, hash , idEmpresa);
         res.json({ ok: true });
     } catch (e) { erro(res, e); }
 }
@@ -131,7 +150,8 @@ async function finalizarCadastro(req, res) {
     }
 
     try {
-        var r = await usuarioModel.finalizarCadastro(cpf, senha);
+        var hash = bcrypt.hashSync(senha, 10);
+        var r = await usuarioModel.finalizarCadastro(cpf, hash);
         if (r.affectedRows == 0) {
             return res.status(404).send("Cadastro não encontrado ou já finalizado");
         }

@@ -10,9 +10,10 @@
   "author": "Feito pelos desenvolvedores @ São Paulo Tech School / Bandtec Digital School",
   "license": "MIT",
   "dependencies": {
-    "@stomp/stompjs": "^7.5.0",
     "@aws-sdk/client-s3": "^3.1161.0",
+    "@stomp/stompjs": "^7.5.0",
     "@tailwindcss/cli": "^4.3.3",
+    "bcryptjs": "^3.0.3",
     "concurrently": "^10.0.6",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
