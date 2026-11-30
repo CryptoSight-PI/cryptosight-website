@@ -32,6 +32,7 @@ var farmsRouter = require("./src/routes/farms");
 var sessoesRouter = require("./src/routes/sessoes");
 var dashboardGeralRouter = require("./src/routes/dashboardGeralRoutes");
 var nocRouter = require("./src/routes/noc");
+var maquinasRouter = require("./src/routes/maquinas");
 // var bobIARouter = require("./src/routes/bobAIRoute");
 
 // var poolApiRouter = require("./src/routes/pool-api");
@@ -53,6 +54,7 @@ app.use("/farms", farmsRouter);
 app.use("/sessoes" , sessoesRouter);
 app.use("/dashboard-geral", dashboardGeralRouter);
 app.use("/noc", nocRouter);
+app.use("/maquinas", maquinasRouter);
 // app.use("/bobIA", bobIARouter);
 
 
