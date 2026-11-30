@@ -1,27 +1,20 @@
 // ============================================================
 // overview-noc.js - visão geral de todas as farms da empresa
-// Troque USAR_MOCK para false quando a rota da API existir.
 // ============================================================
 
-var USAR_MOCK = true;
-
-// Rota que ainda precisa ser criada no Express
+// Rota da API (src/routes/noc.js)
 var URL_RESUMO_FARMS = "/noc/resumo/"; // + id_empresa
 
+// Para onde ir quando não há login. Esta página fica na mesma pasta do login.html;
+// se você colocá-la em uma subpasta (ex.: dash-analista), troque por "../login.html".
+var URL_LOGIN = "login.html";
+
 // ------------------------------------------------------------
-// Dados de exemplo (mesmo formato que a API vai devolver)
+// Formato dos dados que a API devolve em GET /noc/resumo/...
 // Uma linha por farm. Os cards e o donut são calculados aqui no JS.
 //   maquinas: total | online: com heartbeat válido | emAlerta: offline + crítico + atenção
 //   status da farm: "critica" | "atencao" | "normal" (o pior entre as máquinas)
 // ------------------------------------------------------------
-var MOCK_FARMS = [
-    { id: 1, nome: "Farm São Paulo", maquinas: 24, online: 22, emAlerta: 2, status: "critica" },
-    { id: 2, nome: "Farm Campinas", maquinas: 18, online: 18, emAlerta: 1, status: "atencao" },
-    { id: 3, nome: "Farm Curitiba", maquinas: 16, online: 16, emAlerta: 1, status: "atencao" },
-    { id: 4, nome: "Farm Santos", maquinas: 22, online: 22, emAlerta: 0, status: "normal" },
-    { id: 5, nome: "Farm Recife", maquinas: 14, online: 14, emAlerta: 0, status: "normal" },
-    { id: 6, nome: "Farm Goiânia", maquinas: 12, online: 12, emAlerta: 0, status: "normal" }
-];
 
 // ------------------------------------------------------------
 // Aparência de cada status (classes completas para o Tailwind enxergar)
@@ -32,11 +25,29 @@ var STATUS_FARM = {
 };
 
 var ORDEM_STATUS = { critica: 0, atencao: 1 };
-var CIRCUNFERENCIA = 2 * Math.PI * 50; // raio 50 do SVG do donut
+
+// Cores do donut (online/offline são cores de status; os chips ao lado trazem ponto + texto)
+var COR_ONLINE = "#1fcf9d";
+var COR_OFFLINE = "#f2565f";
+var COR_CARTAO = "#0c261e";
+var COR_BORDA = "#1b4a3b";
+var COR_TEXTO = "#e8f5f0";
+var COR_TEXTO_SUAVE = "#7b9a8f";
+
+var graficoConectividade = null;
 
 // ------------------------------------------------------------
 // Montagem do HTML
 // ------------------------------------------------------------
+function escaparHtml(texto) {
+    return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 function textoMaquinas(total) {
     return total + (total === 1 ? " máquina" : " máquinas");
 }
@@ -45,7 +56,7 @@ function montarLinhaAlerta(farm) {
     var status = STATUS_FARM[farm.status];
 
     return "<a href='farm-noc.html?id=" + farm.id + "' class='grid grid-cols-[1.6fr_1fr_1fr_1fr_24px] items-center gap-4 border-b border-borda/60 px-1 py-4 text-sm transition-colors hover:bg-white/[0.03]'>"
-        + "<span class='font-semibold'>" + farm.nome + "</span>"
+        + "<span class='font-semibold'>" + escaparHtml(farm.nome) + "</span>"
         + "<span class='text-suave'>" + textoMaquinas(farm.maquinas) + "</span>"
         + "<span class='text-suave'>" + farm.emAlerta + " em alerta</span>"
         + "<span><span class='" + status.classe + "'>" + status.texto + "</span></span>"
@@ -55,13 +66,78 @@ function montarLinhaAlerta(farm) {
 
 function montarLinhaNormal(farm) {
     return "<a href='farm-noc.html?id=" + farm.id + "' class='flex items-center justify-between border-b border-borda/60 px-1 py-3.5 text-sm transition-colors hover:bg-white/[0.03]'>"
-        + "<span>" + farm.nome + "</span>"
+        + "<span>" + escaparHtml(farm.nome) + "</span>"
         + "<span class='text-xs text-suave'>" + textoMaquinas(farm.maquinas) + "</span>"
         + "</a>";
 }
 
 function montarVazio(mensagem) {
     return "<p class='px-1 py-8 text-center text-sm text-suave'>" + mensagem + "</p>";
+}
+
+// ------------------------------------------------------------
+// Donut de conectividade (Chart.js)
+// ------------------------------------------------------------
+function desenharConectividade(online, offline, percentual) {
+    var canvas = document.getElementById("graficoConectividade");
+    var total = online + offline;
+
+    if (graficoConectividade !== null) {
+        graficoConectividade.destroy();
+        graficoConectividade = null;
+    }
+
+    canvas.setAttribute("aria-label", percentual + "% das máquinas online: " + online + " online e " + offline + " offline.");
+
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js não foi carregado; os números continuam visíveis nos chips.");
+        return;
+    }
+
+    // Sem nenhuma máquina, mostra só o anel vazio
+    var semDados = total === 0;
+
+    graficoConectividade = new Chart(canvas, {
+        type: "doughnut",
+        data: {
+            labels: ["Online", "Offline"],
+            datasets: [{
+                data: semDados ? [1] : [online, offline],
+                backgroundColor: semDados ? [COR_BORDA] : [COR_ONLINE, COR_OFFLINE],
+                borderColor: COR_CARTAO, // fresta de 2px entre as fatias
+                borderWidth: 2,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            cutout: "78%",
+            plugins: {
+                legend: { display: false }, // a legenda são os chips abaixo (ponto + texto)
+                tooltip: {
+                    enabled: !semDados,
+                    backgroundColor: COR_CARTAO,
+                    borderColor: COR_BORDA,
+                    borderWidth: 1,
+                    cornerRadius: 8,
+                    padding: 10,
+                    titleColor: COR_TEXTO_SUAVE,
+                    bodyColor: COR_TEXTO,
+                    titleFont: { size: 11, weight: "normal" },
+                    bodyFont: { size: 12, weight: "bold" },
+                    callbacks: {
+                        title: function (itens) { return itens[0].label; },
+                        label: function (item) {
+                            var parte = total > 0 ? Math.round((item.parsed / total) * 100) : 0;
+                            return item.parsed + (item.parsed === 1 ? " máquina" : " máquinas") + " (" + parte + "%)";
+                        }
+                    }
+                }
+            }
+        }
+    });
 }
 
 // ------------------------------------------------------------
@@ -100,8 +176,7 @@ function renderizarOverview(farms) {
     document.getElementById("cardFarmsMonitoradas").textContent = "De " + farms.length + " farms monitoradas";
 
     // Donut
-    var tamanhoArco = (percentual / 100) * CIRCUNFERENCIA;
-    document.getElementById("arcoOnline").setAttribute("stroke-dasharray", tamanhoArco + " " + CIRCUNFERENCIA);
+    desenharConectividade(totalOnline, totalOffline, percentual);
     document.getElementById("percentOnline").textContent = percentual + "%";
     document.getElementById("chipOnline").textContent = totalOnline + " online";
     document.getElementById("chipOffline").textContent = totalOffline + " offline";
@@ -120,7 +195,7 @@ function renderizarSelect(farms) {
     var select = document.getElementById("selectFarm");
 
     select.innerHTML = "<option value=''>Todas as farms</option>" + farms.map(function (farm) {
-        return "<option value='" + farm.id + "'>" + farm.nome + "</option>";
+        return "<option value='" + farm.id + "'>" + escaparHtml(farm.nome) + "</option>";
     }).join("");
 
     // Escolher uma farm abre a página de detalhe dela
@@ -131,12 +206,14 @@ function renderizarSelect(farms) {
     });
 }
 
-// ------------------------------------------------------------
-// Busca de dados
-// ------------------------------------------------------------
 function pegarIdEmpresa() {
-    // Ajuste para o nome que o seu login realmente usa no sessionStorage
     return sessionStorage.ID_EMPRESA;
+}
+
+// Sem empresa na sessão (ou com o texto "undefined" que o sessionStorage guarda quando o login não trouxe o id)
+function estaLogado() {
+    var id = sessionStorage.ID_EMPRESA;
+    return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
 }
 
 function mostrarDados(farms) {
@@ -145,8 +222,8 @@ function mostrarDados(farms) {
 }
 
 function carregarPagina() {
-    if (USAR_MOCK) {
-        mostrarDados(MOCK_FARMS);
+    if (!estaLogado()) {
+        window.location = URL_LOGIN;
         return;
     }
 
