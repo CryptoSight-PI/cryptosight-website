@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+
+@source "../html";
+@source "../js";
+
+
+@theme {
+    --color-fundo: #071a15;
+    --color-cartao: #0c261e;
+    --color-borda: #1b4a3b;
+    --color-texto: #e8f5f0;
+    --color-suave: #7b9a8f;
+    --color-online: #1fcf9d;
+    --color-offline: #f2565f;
+    --color-alerta: #f5b83a;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer components {
+    .cartao { @apply rounded-xl border border-borda bg-cartao; }
+    .rotulo { @apply text-[11px] uppercase tracking-wide text-suave; }
+    .badge { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold; }
+    .badge::before { content: ""; @apply h-1.5 w-1.5 rounded-full bg-current; }
+}

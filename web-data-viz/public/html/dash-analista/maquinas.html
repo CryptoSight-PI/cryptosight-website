@@ -11,7 +11,6 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="preconnect" href="https://bucket-gold-marcelo-sptech.s3.us-east-1.amazonaws.com" crossorigin>
 </head>
 
 <body class="min-h-screen w-screen pl-15 bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white bg-fixed overflow-x-hidden">
@@ -57,8 +56,14 @@
             </button>
         </div>
         <div class="flex flex-row align-baseline">
-            <p id="nome_usuario" class="font-space-mono font-bold place-self-center mr-3 text-lg">Luiz Oliveira</p>
-            <img src="../../assets/imgs/Luiz.png" class="rounded-4xl border border-[#207F70] p-0.5">
+            <p id="nome_usuario" class="font-space-mono font-bold place-self-center mr-3 text-lg">...</p>
+             <label class="relative cursor-pointer group" title="Alterar foto">
+                <img id="foto_usuario" src="../../assets/imgs/foto-template.jpg" class="size-15 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="enviarFoto(this)">
+            </label>   
         </div>
     </div>
 
@@ -98,7 +103,10 @@
 
         
         <div id="kpiPrev" class="rounded-2xl border border-[#207F70] bg-[#0C1F19] border-t-[3px] border-solid p-2.5 sm:p-4 transition-transform duration-300 hover:scale-103 min-w-0">
-            <p class="text-sm text-white truncate">Próxima falha prevista</p>
+            <div class="flex items-center justify-between gap-2">
+                <p class="text-sm text-white truncate">Próxima falha prevista</p>
+                <span id="confianca_prev" style="display:none" class="text-[10px] px-2 py-0.5 rounded-full border whitespace-nowrap"></span>
+            </div>
             <p id="previsao_horas" class="font-space-mono font-bold text-2xl sm:text-3xl mt-2 truncate">...</p>
             <p id="previsao_detalhe" class="text-xs text-[#A0B5AC] mt-2 truncate whitespace-nowrap">componente - valor - timestamp</p>
             <div class="mt-auto pt-1">
@@ -392,6 +400,36 @@
 
     nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
 
+    fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`).then(r =>
+    r.json()).then(dados => {
+        if (dados.foto) foto_usuario.src = dados.foto + "?v=" + Date.now();
+    })
+
+    function enviarFoto(input) {
+        let arquivo = input.files[0];
+        if (!arquivo) return;
+
+        if (arquivo.size > 2 * 1024 * 1024) {
+            alert("A imagem deve ter até 2MB.");
+            return;
+        }
+
+        let leitor = new FileReader();
+
+        leitor.onload =  () => {
+            fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ imagem: leitor.result })
+            }).then(r => {
+                    if (!r.ok) throw new Error();
+                    location.reload();
+                }).catch(() => alert("Não foi possível salvar a foto."));
+        };
+
+        leitor.readAsDataURL(arquivo);
+    }
+
     id_rig.innerHTML = idRig
 
     fetch(`/sessoes/listar/${idFarm}`).then(r => r.json())
@@ -651,76 +689,62 @@
     grade.style.minHeight = (linhas * alturaLinha + (linhas - 1) * 8) + "px";
 }
 
-    function preencherJanela(link, janela, metricastras) {
-        fetch(`${link}/janelas/${janela}/metricas.json`, { cache: "no-cache" }).then(resposta =>
-         resposta.json()).then(dados => {
-                for (let nome in metricastras) {
-                    let kpi = dados.dados.kpis[metricastras[nome]];
+    function preencherJanela(janela, metricastras) {
+        let dados = historicoAtual.metricas[janela];
 
-                    if (!kpi || kpi.avg == null) continue;
+        for (let nome in metricastras) {
+            let kpi = dados.dados.kpis[metricastras[nome]];
 
-                    let desvio = kpi.desvio_padrao == null ? "--" : "±" + kpi.desvio_padrao.toFixed(1);
+            if (!kpi || kpi.avg == null) continue;
 
-                    document.getElementById(`linha_${nome}_${janela}`).innerHTML =
-                        `<span class="text-gray-400">${janela}</span>
-                        <span>${kpi.avg.toFixed(1)}</span>
-                        <span>${kpi.max.toFixed(1)}</span>
-                        <span>${kpi.min.toFixed(1)}</span>
-                        <span>${desvio}</span>`;
-                }
-            })
+            let desvio = kpi.desvio_padrao == null ? "--" : "±" + kpi.desvio_padrao.toFixed(1);
+
+            document.getElementById(`linha_${nome}_${janela}`).innerHTML =
+                `<span class="text-gray-400">${janela}</span>
+                <span>${kpi.avg.toFixed(1)}</span>
+                <span>${kpi.max.toFixed(1)}</span>
+                <span>${kpi.min.toFixed(1)}</span>
+                <span>${desvio}</span>`;
+        }
     }
 
-    function preencherHistorico(link) {
+    function preencherHistorico() {
         let nomes = ["cpu", "ram", "swap", "temperatura", "gpu", "disco", "ventoinha"];
         let unidades = ["%", "%", "%", "°C", "%", "GB", "%"];
 
-        fetch(`${link}/janelas/30d/picos.json`, { cache: "no-cache" }).then(resposta =>
-            resposta.json()).then(dados => {
-                let picos = dados.dados;
+        let picos = historicoAtual.picos["30d"].dados;
 
-                for (let i = 0; i < nomes.length; i++) {
-                    let horas = 0;
-                    let maior = 0;
-                    let ultimo = null;
+        for (let i = 0; i < nomes.length; i++) {
+            let horas = 0;
+            let maior = 0;
+            let ultimo = null;
 
-                    for (let j = 0; j < picos.length; j++) {
-                        if (picos[j].componente == nomes[i]) {
-                            horas++;
-                            if (picos[j].pico > maior) {
-                                maior = picos[j].pico;
-                            }
-                            ultimo = picos[j].timestamp; 
-                        }
+            for (let j = 0; j < picos.length; j++) {
+                if (picos[j].componente == nomes[i]) {
+                    horas++;
+                    if (picos[j].pico > maior) {
+                        maior = picos[j].pico;
                     }
-
-                    let historico = document.getElementById(`hist_${nomes[i]}`);
-
-                    if (horas == 0) {
-                        historico.innerHTML = "Sem problemas em 30d";
-                        continue;
-                    }
-
-                    let data = new Date(ultimo).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-                    let hora = new Date(ultimo).getHours() + "h";
-
-                    historico.style.color = horas >= 3 ? "#FF5269" : "#FFB000";
-                    historico.innerHTML = `${horas}h fora do limite · pico ${maior.toFixed(1)} ${unidades[i]} · último ${data} ${hora} (30d)`;
+                    ultimo = picos[j].timestamp; 
                 }
-            })
+            }
+
+            let historico = document.getElementById(`hist_${nomes[i]}`);
+
+            if (horas == 0) {
+                historico.innerHTML = "Sem problemas em 30d";
+                continue;
+            }
+
+            let data = new Date(ultimo).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+            let hora = new Date(ultimo).getHours() + "h";
+
+            historico.style.color = horas >= 3 ? "#FF5269" : "#FFB000";
+            historico.innerHTML = `${horas}h fora do limite · pico ${maior.toFixed(1)} ${unidades[i]} · último ${data} ${hora} (30d)`;
+        }
     }
 
-    // let url = "https://bucket-gold-marcelo-sptech.s3.us-east-1.amazonaws.com";
-    let url = "";
-
-    fetch("/dashboard-geral/config").then(r => r.json()).then(config => {
-        url = config.urlGold;
-        console.log("URL Gold:", url);
-        atualizardash();
-    });
-    
-
-    let linkPicos = ""  
+    let historicoAtual = null;
     let janelaAtual = "24h";
     let periodosBarras = [];
     let picosAtuais = [];
@@ -818,11 +842,7 @@ function atualizardash(){
     fetch(`/empresas/buscar/${idEmpresa}`).then((dados) => {
         dados.json().then((resposta) => {
             nome_empresa.innerHTML = resposta[0].nome_fantasia
-            let link = `${url}/${idEmpresa}/${resposta[0].nome_fantasia}/operacional/especifico/farm=${idFarm}/sessao=${idSessao}/maquina=${idRig}`;
-            let linkmonitora = `${url}/${idEmpresa}/${resposta[0].nome_fantasia}/operacional/catalogo/limites.json`;
-            
-            linkPicos = link
-            carregarpicos(janelaAtual)
+            let rota = `${idEmpresa}/${encodeURIComponent(resposta[0].nome_fantasia)}/${idFarm}/${idSessao}/${idRig}`;
 
             let janelas = ["24h", "7d", "30d"];
             let metricastras = {
@@ -835,22 +855,22 @@ function atualizardash(){
                 ventoinha: "fans_speed"
             };
 
-            for (let j = 0; j < janelas.length; j++) {
-                preencherJanela(link, janelas[j], metricastras);
-            }
-            preencherHistorico(link);
+            fetch(`/maquinas/historico/${rota}`).then(r => r.json()).then(historico => {
+                historicoAtual = historico;
 
-            // ao inves de fazer 3 fetches uso o promise all
-            Promise.all([
-                fetch(`${link}/tempo_real/atual.json`, { cache: "no-cache" }).then(dados =>
-                dados.json()),
-                fetch(linkmonitora, { cache: "no-store" }).then(dados2 =>
-                dados2.json()),
-                fetch(`${link}/tempo_real/status.json`, { cache: "no-cache" }).then(dados3 =>
-                dados3.json()),
-                fetch(`${link}/previsoes/previsoes.json`, {cache: "no-cache"}).then(dados4 => 
-                dados4.json())
-                ]).then(([resposta2, dadosmonitora, resposta3, resposta4]) => {
+                carregarpicos(janelaAtual)
+
+                for (let j = 0; j < janelas.length; j++) {
+                    preencherJanela(janelas[j], metricastras);
+                }
+                preencherHistorico();
+            });
+
+            fetch(`/maquinas/operacional/${rota}`).then(r => r.json()).then(retorno => {
+                let resposta2 = retorno.atual;
+                let dadosmonitora = retorno.limites;
+                let resposta3 = retorno.status;
+                let resposta4 = retorno.previsoes;
 
                     if (!resposta2 || !dadosmonitora || !resposta3) {
                         ultima_coleta.innerHTML = "Sem dados do ETL para esta máquina";
@@ -1127,6 +1147,33 @@ function atualizardash(){
                     previsao_detalhe.innerHTML = "Sem tendência de falha nos próximos 7 dias";
                 }
 
+                let confiancaPrev = document.getElementById("confianca_prev");
+                let alvo = critico || falha;  
+
+                if (!alvo || (critico && critico.tendencia_critica == "dano_atingido")) {
+                    confiancaPrev.style.display = "none";
+                } else {
+                    let qualidade = alvo.qualidade_tendencia;
+                    let cor = "#FF5269";
+                    let texto = "Pouco confiável";
+                    let icone = "fa-triangle-exclamation";
+
+                    if (qualidade == "boa") {
+                        cor = "#00E6A6";
+                        texto = "Confiável";
+                        icone = "fa-circle-check";
+                    } else if (qualidade == "moderada") {
+                        cor = "#FFB000";
+                        texto = "Moderada";
+                        icone = "fa-circle-half-stroke";
+                    }
+
+                    confiancaPrev.style.display = "";
+                    confiancaPrev.style.color = cor;
+                    confiancaPrev.style.borderColor = cor;
+                    confiancaPrev.innerHTML = `<i class="fa-solid ${icone} mr-1"></i>${texto}`;
+                }
+
                 previsao_horas.style.color = corPrev;
                 kpiPrev.style.borderTopColor = corPrev;
             });
@@ -1195,8 +1242,9 @@ function atualizardash(){
             }
         }
 
-        fetch(`${linkPicos}/janelas/${janela}/picos.json`).then(resposta =>
-        resposta.json()).then(dados => {
+        if (!historicoAtual || !historicoAtual.picos) return;
+
+        let dados = historicoAtual.picos[janela];
 
             let cores = {
                 temperatura: '#FFB000',
@@ -1283,10 +1331,9 @@ function atualizardash(){
             } else {
                 document.getElementById('ondePicos').innerHTML = '<p class="text-xs text-gray-400">Clique em uma barra para ver onde os picos aconteceram.</p>';
             }
-        })
     }
 
-// atualizardash()
+atualizardash()
 
 document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {

@@ -1,4 +1,242 @@
 var database = require("../database/config");
+var redis = require("../database/redis-noc");
+
+// ===== feat/dash-vin =====
+
+var PREFIXO_STATUS = "device:status:";
+var PREFIXO_ULTIMO_IP = "device:lastip:"; // opcional: IP sem TTL, para o "Last received IP"
+
+
+function nomeDaMaquina(id) {
+    return "Rig-" + String(id).padStart(2, "0");
+}
+
+function lerJson(texto) {
+    if (!texto) {
+        return null;
+    }
+    try {
+        return JSON.parse(texto);
+    } catch (erro) {
+        return null;
+    }
+}
+
+function classificarStatus(dadosRedis) {
+    if (dadosRedis === null) {
+        return "offline";
+    }
+
+    // TODO: comparar latenciaMs, jitterMs e perdaPct com os limites
+    // e devolver "critico" ou "atencao" quando passar deles.
+    return "normal";
+}
+
+function motivosDoStatus(status, dadosRedis) {
+    // TODO: devolver os textos do diagnóstico, ex.: ["Latência acima do limite"]
+    return [];
+}
+
+function buscarFarm(idEmpresa, idFarm) {
+    var instrucao = `
+        SELECT id, nome FROM farm
+        WHERE id = ${idFarm} AND id_empresa = ${idEmpresa};
+    `;
+    return database.executar(instrucao);
+}
+
+function buscarFarmsDaEmpresa(idEmpresa) {
+    var instrucao = `
+        SELECT id, nome FROM farm
+        WHERE id_empresa = ${idEmpresa}
+        ORDER BY nome;
+    `;
+    return database.executar(instrucao);
+}
+
+function buscarMaquinas(idEmpresa, idFarm) {
+    var filtroFarm = idFarm ? ` AND f.id = ${idFarm}` : "";
+    var instrucao = `
+        SELECT m.id, m.mac_address, m.modelo, f.id AS id_farm
+        FROM maquina m
+        JOIN sessao s ON s.id = m.id_sessao
+        JOIN farm f ON f.id = s.id_farm
+        WHERE f.id_empresa = ${idEmpresa}${filtroFarm}
+        ORDER BY m.id;
+    `;
+    return database.executar(instrucao);
+}
+
+function buscarUltimasColetas(idsMaquinas) {
+    if (idsMaquinas.length === 0) {
+        return Promise.resolve([]);
+    }
+
+    var instrucao = `
+        SELECT id_maquina, MAX(data_hora_coleta) AS ultima
+        FROM coleta_rede
+        WHERE id_maquina IN (${idsMaquinas.join(",")})
+        GROUP BY id_maquina;
+    `;
+    return database.executar(instrucao);
+}
+
+async function buscarNoRedis(linhas) {
+    if (linhas.length === 0) {
+        return { status: [], ultimoIp: [] };
+    }
+
+    var chavesStatus = linhas.map(function (l) { return PREFIXO_STATUS + l.mac_address; });
+    var chavesIp = linhas.map(function (l) { return PREFIXO_ULTIMO_IP + l.mac_address; });
+
+    var valores = await redis.mget(chavesStatus.concat(chavesIp));
+
+    return {
+        status: valores.slice(0, linhas.length).map(lerJson),
+        ultimoIp: valores.slice(linhas.length)
+    };
+}
+
+function trafegoAtual(dadosRedis) {
+    if (dadosRedis === null) {
+        return null;
+    }
+
+    var download = dadosRedis.downloadMbps;
+    var upload = dadosRedis.uploadMbps;
+
+    if ((download === undefined || download === null) && (upload === undefined || upload === null)) {
+        return null;
+    }
+
+    return {
+        downloadMbps: download === undefined ? null : download,
+        uploadMbps: upload === undefined ? null : upload
+    };
+}
+
+async function montarMaquinas(linhas) {
+    var redisDados = await buscarNoRedis(linhas);
+
+    var idsOffline = [];
+    linhas.forEach(function (linha, i) {
+        if (redisDados.status[i] === null) {
+            idsOffline.push(linha.id);
+        }
+    });
+
+    var coletas = await buscarUltimasColetas(idsOffline);
+    var ultimaColetaPorId = {};
+    coletas.forEach(function (c) {
+        ultimaColetaPorId[c.id_maquina] = c.ultima ? new Date(c.ultima).toISOString() : null;
+    });
+
+    return linhas.map(function (linha, i) {
+        var dados = redisDados.status[i];
+        var online = dados !== null;
+        var status = classificarStatus(dados);
+
+        var ip = online ? dados.ip : redisDados.ultimoIp[i];
+
+        return {
+            id: linha.id,
+            idFarm: linha.id_farm,
+            nome: nomeDaMaquina(linha.id),
+            mac: linha.mac_address,
+            modelo: linha.modelo,
+            ip: ip || null,
+            ipUltimoRecebido: !online && Boolean(ip),
+            latenciaMs: online ? dados.latenciaMs : null,
+            jitterMs: online ? dados.jitterMs : null,
+            perdaPct: online ? dados.perdaPct : null,
+            status: status,
+            ultimoContato: online ? dados.ultimoContato : (ultimaColetaPorId[linha.id] || null),
+            motivos: motivosDoStatus(status, dados),
+            trafego: trafegoAtual(dados) // o histórico do gráfico vem de /noc/trafego
+        };
+    });
+}
+
+async function painelDaFarm(idEmpresa, idFarm) {
+    var farms = await buscarFarm(idEmpresa, idFarm);
+
+    if (farms.length === 0) {
+        return null;
+    }
+
+    var linhas = await buscarMaquinas(idEmpresa, idFarm);
+    var maquinas = await montarMaquinas(linhas);
+
+    return {
+        farm: { id: farms[0].id, nome: farms[0].nome },
+        maquinas: maquinas
+    };
+}
+
+
+async function resumoDasFarms(idEmpresa) {
+    var farms = await buscarFarmsDaEmpresa(idEmpresa);
+    var linhas = await buscarMaquinas(idEmpresa, null);
+    var maquinas = await montarMaquinas(linhas);
+
+    return farms.map(function (farm) {
+        var daFarm = maquinas.filter(function (m) { return m.idFarm === farm.id; });
+
+        var online = daFarm.filter(function (m) { return m.status !== "offline"; }).length;
+        var emAlerta = daFarm.filter(function (m) { return m.status !== "normal"; }).length;
+
+        var status = "normal";
+        if (daFarm.some(function (m) { return m.status === "offline" || m.status === "critico"; })) {
+            status = "critica";
+        } else if (daFarm.some(function (m) { return m.status === "atencao"; })) {
+            status = "atencao";
+        }
+
+        return {
+            id: farm.id,
+            nome: farm.nome,
+            maquinas: daFarm.length,
+            online: online,
+            emAlerta: emAlerta,
+            status: status
+        };
+    });
+}
+
+
+var PONTOS_DO_GRAFICO = 60;
+
+async function historicoDeTrafego(idEmpresa, idMaquina) {
+    var instrucao = `
+        SELECT c.data_hora_coleta, c.download_mbps, c.upload_mbps
+        FROM coleta_rede c
+        JOIN maquina m ON m.id = c.id_maquina
+        JOIN sessao s ON s.id = m.id_sessao
+        JOIN farm f ON f.id = s.id_farm
+        WHERE m.id = ${idMaquina}
+          AND f.id_empresa = ${idEmpresa}
+          AND (c.download_mbps IS NOT NULL OR c.upload_mbps IS NOT NULL)
+        ORDER BY c.data_hora_coleta DESC
+        LIMIT ${PONTOS_DO_GRAFICO};
+    `;
+
+    var linhas = await database.executar(instrucao);
+
+    // O MySQL devolve DECIMAL como texto, então converte para número
+    function paraNumero(valor) {
+        return valor === null || valor === undefined ? null : Number(valor);
+    }
+
+    return linhas.reverse().map(function (linha) {
+        return {
+            hora: new Date(linha.data_hora_coleta).toISOString(),
+            downloadMbps: paraNumero(linha.download_mbps),
+            uploadMbps: paraNumero(linha.upload_mbps)
+        };
+    });
+}
+
+// ===== main =====
 
 function buildIntervalExpr(period) {
     switch (period) {
@@ -90,6 +328,9 @@ function getMedicaoRede(id_farm, period) {
 }
 
 module.exports = {
+    painelDaFarm,
+    resumoDasFarms,
+    historicoDeTrafego,
     getKPIs,
     getEficiencia,
     getMedicaoRede

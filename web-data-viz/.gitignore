@@ -4,4 +4,8 @@ package-lock.json
 output.css
 .env 
 /.env
+.env.dev
 .github
+Backend/.idea/runConfigurations/BackendPueApplication.xml
+Backend/backend-pue/src/main/java/back/bucket/ConexaoBucket.java
+Backend/backend-pue/src/main/java/back/banco/ConexaoBanco.java
