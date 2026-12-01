@@ -35,6 +35,7 @@ var dashboardGeralRouter = require("./src/routes/dashboardGeralRoutes");
 var nocRouter = require("./src/routes/noc");
 var maquinasRouter = require("./src/routes/maquinas");
 var nomeMaquinaRouter = require("./src/routes/nomeMaquina");
+var javaApiRouter = require("./src/routes/javaApi");
 
 // var bobIARouter = require("./src/routes/bobAIRoute");
 
@@ -60,6 +61,7 @@ app.use("/dashboard-geral", dashboardGeralRouter);
 app.use("/noc", nocRouter);
 app.use("/maquinas", maquinasRouter);
 app.use("/nomeMaquina", nomeMaquinaRouter);
+app.use("/api-java", javaApiRouter); 
 // app.use("/bobIA", bobIARouter);
 
 

@@ -553,7 +553,7 @@ async function carregarDashboard() {
     try {
 
         const respostaMaquinas = await fetch(
-            `http://localhost:8080/energia?idEmpresa=${idEmpresa}`
+            `/api-java/energia?idEmpresa=${idEmpresa}`
         );
 
         if (!respostaMaquinas.ok) {
@@ -563,7 +563,7 @@ async function carregarDashboard() {
         maquinas = await respostaMaquinas.json();
 
         const respostaPue = await fetch(
-            `http://localhost:8080/energia/pue-geral?idEmpresa=${idEmpresa}`
+            `/api-java/energia/pue-geral?idEmpresa=${idEmpresa}`
         );
 
         if (!respostaPue.ok) {
@@ -879,7 +879,7 @@ async function carregarRankingRigs() {
     try {
 
             const respostaNomes = await fetch(
-                `http://localhost:3333/nomeMaquina/buscar?idEmpresa=${idEmpresa}`
+                `/nomeMaquina/buscar?idEmpresa=${idEmpresa}`
             );
 
             const textoResposta = await respostaNomes.text();

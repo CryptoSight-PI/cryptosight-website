@@ -103,7 +103,7 @@
                     setTimeout(function () {
                         console.log(json.cargo)
                         if (json.cargo == "SuperAdmin" || json.cargo == "Administrador") {
-                            fetch("http://localhost:8080/empresa", {
+                            fetch("/api-java/empresa", {
                                 method: "POST",
                                 headers: {
                                     "Content-Type": "application/json"
