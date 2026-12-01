@@ -1,0 +1,15 @@
+*.csv
+.env
+*.env
+venv/
+.venv/
+__pycache__/
+*.pem
+.pem
+mysql/
+mysql_connector*/
+mysql_connector*/
+mysql-connector*/
+_mysql_connector*.so
+.zip
+*.zip
