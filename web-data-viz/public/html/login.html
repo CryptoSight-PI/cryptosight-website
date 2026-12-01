@@ -101,6 +101,7 @@
                     sessionStorage.ID_EMPRESA = json.idEmpresa;
 
                     setTimeout(function () {
+                        console.log(json.cargo)
                         if (json.cargo == "SuperAdmin" || json.cargo == "Administrador") {
                             fetch("http://localhost:8080/empresa", {
                                 method: "POST",
@@ -117,6 +118,8 @@
                                 console.log("Erro ao enviar ID da empresa para o Java:", erro);
                                 window.location = "user-register.html";
                             });
+                        } else if (json.cargo == "AnalistaNOC") {
+                            window.location = "./dash-noc/dashboard-noc.html"
                         } else {
                             window.location = "./dash-analista/dashboard-geral.html";
                         }
