@@ -102,7 +102,21 @@
 
                     setTimeout(function () {
                         if (json.cargo == "SuperAdmin" || json.cargo == "Administrador") {
-                            window.location = "user-register.html";
+                            fetch("http://localhost:8080/empresa", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify({
+                                    empresaId: Number(json.idEmpresa)
+                                })
+                            }).then(function (respostaJava) {
+                                console.log("Resposta do Java:", respostaJava.status);
+                                window.location = "user-register.html";
+                            }).catch(function (erro) {
+                                console.log("Erro ao enviar ID da empresa para o Java:", erro);
+                                window.location = "user-register.html";
+                            });
                         } else {
                             window.location = "./dash-analista/dashboard-geral.html";
                         }

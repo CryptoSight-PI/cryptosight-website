@@ -34,6 +34,8 @@ var financeiroRouter = require("./src/routes/financeiro");
 var dashboardGeralRouter = require("./src/routes/dashboardGeralRoutes");
 var nocRouter = require("./src/routes/noc");
 var maquinasRouter = require("./src/routes/maquinas");
+var nomeMaquinaRouter = require("./src/routes/nomeMaquina");
+
 // var bobIARouter = require("./src/routes/bobAIRoute");
 
 // var poolApiRouter = require("./src/routes/pool-api");
@@ -57,6 +59,7 @@ app.use("/financeiro" , financeiroRouter);
 app.use("/dashboard-geral", dashboardGeralRouter);
 app.use("/noc", nocRouter);
 app.use("/maquinas", maquinasRouter);
+app.use("/nomeMaquina", nomeMaquinaRouter);
 // app.use("/bobIA", bobIARouter);
 
 
