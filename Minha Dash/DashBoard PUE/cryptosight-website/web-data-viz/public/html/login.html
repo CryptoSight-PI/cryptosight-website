@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="../css/cadstyle.css">
+    <link rel="icon" href="../assets/imgs/logo.png">
+
+    <title>Login</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700;1,400;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+    <div class="quadrados">
+        <div class="union">
+            <img src="../assets/imgs/Union.png" alt="" class="union-normal">
+            <img src="../assets/imgs/union-bright.png" alt="" class="union-bright">
+        </div>
+    </div>
+
+    <main id="gira">
+
+        <div class="esquerda">
+
+            <div class="seta" onclick="history.back()">
+                <img src="../assets/imgs/seta.png" alt="">
+            </div>
+
+            <div class="logo" onclick="virar()">
+                <img src="../assets/imgs/logo.png" alt="" class="icone">
+                <div class="crypto">CryptoSight</div>
+            </div>
+
+        </div>
+
+        <div class="direita">
+
+            <div class="titulo" id="bvindo">Bem-vindo de volta</div>
+
+            <div class="form">
+
+                <div id="mensagem"></div>
+
+                <label class="campos esq">
+                    <span class="campo">Email:</span>
+                    <input type="email" id="email_input" placeholder="Digite seu email..">
+                </label>
+
+                <label class="campos dir">
+                    <span class="campo">Senha:</span>
+                    <input type="password" id="senha_input" placeholder="Digite sua senha..">
+                </label>
+
+                <div class="conta">
+                    Ainda não possui uma <a href="cadastro.html">conta</a>?
+                </div>
+
+                <button class="submit" onclick="entrar()">ENTRAR</button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>
+
+<script src="../js/animations.js"></script>
+
+<script>
+
+    function virar() {
+
+        if (window.innerWidth <= 1024) {
+
+            document.getElementById("gira").style.transform = "rotateY(180deg)";
+
+        }
+
+    }
+
+
+    function entrar() {
+
+        const emailVar = document.getElementById("email_input").value;
+        const senhaVar = document.getElementById("senha_input").value;
+        const mensagem = document.getElementById("mensagem");
+
+
+        // Verificar se os campos estão preenchidos
+        if (emailVar == "" || senhaVar == "") {
+
+            mensagem.innerHTML = "Preencha todos os campos";
+
+            return false;
+
+        }
+
+
+        console.log("FORM LOGIN:", emailVar);
+
+
+        // Fazer login normal do usuário
+        fetch("/usuarios/autenticar", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                emailServer: emailVar,
+                senhaServer: senhaVar
+
+            })
+
+        })
+
+        .then(function (resposta) {
+
+            if (!resposta.ok) {
+
+                throw new Error("E-mail ou senha inválidos");
+
+            }
+
+            return resposta.json();
+
+        })
+
+        .then(function (json) {
+
+            console.log("Dados recebidos do login:", json);
+
+
+            // Guardar informações do usuário
+            sessionStorage.EMAIL_USUARIO = json.email;
+            sessionStorage.NOME_USUARIO = json.nome;
+            sessionStorage.ID_USUARIO = json.id;
+            sessionStorage.CARGO_USUARIO = json.cargo;
+            sessionStorage.ID_EMPRESA = json.idEmpresa;
+
+
+            console.log("ID do usuário:", json.id);
+            console.log("Nome:", json.nome);
+            console.log("Cargo:", json.cargo);
+            console.log("ID da empresa:", json.idEmpresa);
+
+
+            // Verificar se é administrador
+            if (json.cargo == "SuperAdmin" || json.cargo == "Administrador") {
+
+                window.location = "user-register.html";
+
+                return;
+
+            }
+
+
+            // Recuperar ID da empresa
+            const empresaId = Number(json.idEmpresa);
+
+
+            if (!Number.isInteger(empresaId) || empresaId <= 0) {
+
+                throw new Error("Não foi possível encontrar a empresa vinculada ao usuário.");
+
+            }
+
+
+            console.log("Enviando ID da empresa para o Java:", empresaId);
+
+
+            // Enviar ID da empresa para o Java
+            return fetch("http://localhost:8080/empresa", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    empresaId: empresaId
+
+                })
+
+            })
+
+            .then(function (respostaJava) {
+
+                console.log("Resposta recebida do Java:", respostaJava.status);
+
+
+                if (!respostaJava.ok) {
+
+                    throw new Error("Erro ao enviar ID da empresa para o Java");
+
+                }
+
+                return respostaJava.text();
+
+            })
+
+            .then(function (resultado) {
+
+                console.log("Resultado do Java:", resultado);
+
+
+                // Redirecionar para a dashboard
+                window.location = "simulador-pue.html";
+
+            });
+
+        })
+
+        .catch(function (erro) {
+
+            console.error("Erro no login:", erro);
+
+            mensagem.innerHTML = erro.message;
+
+        });
+
+
+        return false;
+
+    }
+
+</script>
