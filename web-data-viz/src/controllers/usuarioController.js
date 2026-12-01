@@ -1,3 +1,4 @@
+// Controller Usuário: autenticação e gerenciamento de usuários
 var usuarioModel = require("../models/usuarioModel");
 
 
@@ -52,7 +53,7 @@ function autenticar(req, res) {
         .catch(function (e) { erro(res, e); });
 }
 
-// primeiro usuario da empresa o SUPERADMIN -YasminEloitaNascimento
+// cria o SuperAdmin inicial da empresa
 async function cadastrarSuperAdmin(req, res) {
     var { nome, cpf, email, senha, idEmpresa } = req.body;
 
@@ -76,7 +77,7 @@ async function cadastrarSuperAdmin(req, res) {
     } catch (e) { erro(res, e); }
 }
 
-// admin cadastra usuario sem senha -YasminEloitaNascimento
+// admin insere usuário pendente (sem senha)
 async function cadastrarPendente(req, res) {
     var { nome, cpf, cargo, email, idSolicitante } = req.body;
 
@@ -101,7 +102,7 @@ async function cadastrarPendente(req, res) {
     } catch (e) { erro(res, e); }
 }
 
-// o funcionario coloca o cpf e recebe os dados que o admin cadastrou -YasminEloitaNascimento
+// funcionário consulta dados pendentes por CPF
 async function buscarPorCpf(req, res) {
     var cpf = req.params.cpf;
 

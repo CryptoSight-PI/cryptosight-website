@@ -1,3 +1,4 @@
+// Controller Dispositivos: gerencia dispositivos e componentes
 var dispositivosModel = require("../models/dispositivosModel.js");
 
 

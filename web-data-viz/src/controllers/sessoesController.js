@@ -1,3 +1,4 @@
+// Controller Sessoes: criar/listar/editar/excluir sessões
 var sessoesModel = require("../models/sessoesModel.js");
 
 

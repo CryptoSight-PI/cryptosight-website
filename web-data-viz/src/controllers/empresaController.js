@@ -1,3 +1,4 @@
+// Controller Empresa: operações de cadastro, busca e autenticação
 var empresaModel = require("../models/empresaModel");
 
 function buscarPorCnpj(req, res) {

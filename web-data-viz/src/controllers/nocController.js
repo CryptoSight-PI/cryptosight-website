@@ -1,3 +1,4 @@
+// Controller NOC: endpoints para KPIs, eficiência e medições
 var nocModel = require("../models/nocModel");
 
 function kpis(req, res) {
@@ -62,7 +63,7 @@ function eficienciaAgg(req, res) {
         return;
     }
 
-    // choose bucket seconds based on period target ~200 points
+    // escolhe bucket (segundos) para limitar pontos ~200
     const periodSeconds = (period === '24h') ? 24*3600 : (period === '7d') ? 7*24*3600 : 30*24*3600;
     const candidates = [1, 60, 300, 900, 1800, 3600, 86400];
     let bucket = 1;

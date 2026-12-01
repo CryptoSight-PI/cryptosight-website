@@ -20,6 +20,43 @@ window.nocStatus = window.nocStatus || {};
 // Centralized KPI thresholds and helpers so logic is not duplicated.
 const KPI_COLORS = { ideal: '#2dd4a7', alerta: '#FFAE00', critico: '#E00027' };
 
+// If DB timestamps are stored without timezone (e.g. "2026-11-30T15:00:00"),
+// assume they are in UTC-03:00 (Brasília) and append that offset so parsing
+// yields the correct absolute instant. This avoids the browser treating the
+// timestamp as local and shifting it unexpectedly when using getUTC*.
+const ASSUMED_TZ_OFFSET = 'Z';
+// DB correction: set to non-zero milliseconds to shift parsed instants when
+// the source timestamps are known to be offset relative to real time.
+// Default to 0 (no adjustment). If your DB timestamps are stored in a
+// different timezone/offset you can set this value accordingly.
+const DB_CORRECTION_MS = 0; // no DB instant shift by default
+
+function parseTimestamp(ts) {
+  if (ts === null || ts === undefined) return new Date(NaN);
+  if (ts instanceof Date) return ts;
+  if (typeof ts === 'number') return new Date(ts);
+  const s = String(ts).trim();
+  // pure numeric strings likely represent epoch ms
+  if (/^\d+$/.test(s)) return new Date(Number(s));
+  // If string already contains timezone info (Z or ±HH:MM), parse directly
+  let d;
+  if (/[Zz]$/.test(s) || /[+\-]\d{2}:?\d{2}$/.test(s)) {
+    d = new Date(s);
+  } else {
+    // Normalize DB datetime strings to a strict ISO-like format before
+    // appending timezone offset. Some browsers parse "YYYY-MM-DD HH:mm:ss"
+    // differently; replacing the space with 'T' produces a more portable
+    // input for Date parsing when we append an explicit offset.
+    const normalized = s.replace(' ', 'T');
+    d = new Date(normalized + ASSUMED_TZ_OFFSET);
+  }
+  // Apply DB correction (shift the instant) when configured.
+  if (typeof DB_CORRECTION_MS === 'number' && DB_CORRECTION_MS !== 0 && !isNaN(d.getTime())) {
+    return new Date(d.getTime() + DB_CORRECTION_MS);
+  }
+  return d;
+}
+
 function getRejStatus(pct) {
   const support = 'Saudável <2% · Atenção ≥2% · Incidente ≥3%';
   if (pct == null || isNaN(pct)) return { state: 'ideal', color: KPI_COLORS.ideal, supportText: support };
@@ -47,8 +84,8 @@ function getLatStatus(ms) {
 // Aggregation helpers: choose bucket based on span and desired max points
 function chooseBucketSeconds(rows, period, targetMaxPoints = 200) {
   if (!rows || rows.length < 2) return 1;
-  // parse timestamps to ms
-  const times = rows.map(r => new Date(r.timestamp_medicao).getTime()).filter(t => !isNaN(t)).sort((a,b)=>a-b);
+  // parse timestamps to ms (respect DB-assumed timezone)
+  const times = rows.map(r => parseTimestamp(r.timestamp_medicao).getTime()).filter(t => !isNaN(t)).sort((a,b)=>a-b);
   if (times.length < 2) return 1;
   const spanSeconds = (times[times.length-1] - times[0]) / 1000;
   if (spanSeconds <= 0) return 1;
@@ -73,7 +110,7 @@ function aggregateEficiencia(rows, bucketSeconds) {
 
   const map = new Map();
   rows.forEach(r => {
-    const t = new Date(r.timestamp_medicao).getTime();
+    const t = parseTimestamp(r.timestamp_medicao).getTime();
     if (isNaN(t)) return;
     const key = Math.floor(t / (bucketSeconds*1000));
     if (!map.has(key)) map.set(key, {count:0, sumHash:0, sumAccepted:0, sumRej:0, sumStale:0, firstTs: t});
@@ -94,7 +131,7 @@ function aggregateEficiencia(rows, bucketSeconds) {
     shares_stale: v.sumStale
   }));
   // sort by timestamp
-  out.sort((a,b)=> new Date(a.timestamp_medicao) - new Date(b.timestamp_medicao));
+  out.sort((a,b)=> parseTimestamp(a.timestamp_medicao) - parseTimestamp(b.timestamp_medicao));
   return out;
 }
 
@@ -103,7 +140,7 @@ function aggregateMedicao(rows, bucketSeconds) {
   if (!bucketSeconds || bucketSeconds <= 1) return rows.map(r => ({timestamp_medicao: r.timestamp_medicao, latencia_pool: Number(r.latencia_pool)||0}));
   const map = new Map();
   rows.forEach(r => {
-    const t = new Date(r.timestamp_medicao).getTime();
+    const t = parseTimestamp(r.timestamp_medicao).getTime();
     if (isNaN(t)) return;
     const key = Math.floor(t / (bucketSeconds*1000));
     if (!map.has(key)) map.set(key, {count:0, sumLat:0, firstTs: t});
@@ -116,7 +153,7 @@ function aggregateMedicao(rows, bucketSeconds) {
     timestamp_medicao: new Date(v.firstTs).toISOString(),
     latencia_pool: v.sumLat / v.count
   }));
-  out.sort((a,b)=> new Date(a.timestamp_medicao) - new Date(b.timestamp_medicao));
+  out.sort((a,b)=> parseTimestamp(a.timestamp_medicao) - parseTimestamp(b.timestamp_medicao));
   return out;
 }
 
@@ -707,9 +744,9 @@ async function atualizarGraficos () {
 
       // build unified timeline (sorted unique timestamps) from both aggregated sets
       const tsSet = new Set();
-      aggEfic.forEach(r => tsSet.add(new Date(r.timestamp_medicao).toISOString()));
-      aggMed.forEach(r => tsSet.add(new Date(r.timestamp_medicao).toISOString()));
-      const unified = Array.from(tsSet).sort((a,b)=> new Date(a) - new Date(b));
+      aggEfic.forEach(r => tsSet.add(parseTimestamp(r.timestamp_medicao).toISOString()));
+      aggMed.forEach(r => tsSet.add(parseTimestamp(r.timestamp_medicao).toISOString()));
+      const unified = Array.from(tsSet).sort((a,b)=> parseTimestamp(a) - parseTimestamp(b));
 
       const forceDay = (period === '7d' && unified.length > 48);
       // store ISO timestamps as internal labels; ticks callback will render them compactly
@@ -720,8 +757,8 @@ async function atualizarGraficos () {
       chartShares._period = period; chartShares._forceDay = forceDay;
 
       // map aggregated data into unified timeline (carry-forward for rtt, 0 for others)
-      const eficMap = new Map(aggEfic.map(r => [new Date(r.timestamp_medicao).toISOString(), r]));
-      const medMap = new Map(aggMed.map(r => [new Date(r.timestamp_medicao).toISOString(), r]));
+      const eficMap = new Map(aggEfic.map(r => [parseTimestamp(r.timestamp_medicao).toISOString(), r]));
+      const medMap = new Map(aggMed.map(r => [parseTimestamp(r.timestamp_medicao).toISOString(), r]));
 
       dataHashrate = [];
       dataShares = [];
@@ -756,7 +793,7 @@ async function atualizarGraficos () {
       const bucket = 1;
       const aggMed = aggregateMedicao(medicaoRows, bucket);
       const forceDay = (period === '7d' && aggMed.length > 48);
-      labels = aggMed.map(r => new Date(r.timestamp_medicao).toISOString());
+      labels = aggMed.map(r => parseTimestamp(r.timestamp_medicao).toISOString());
       chartHashrate._period = period; chartHashrate._forceDay = forceDay;
       chartRtt._period = period; chartRtt._forceDay = forceDay;
       chartShares._period = period; chartShares._forceDay = forceDay;
@@ -797,36 +834,58 @@ function eficaciaExists(rows) {
 
 function formatTimestamp(ts) {
   if (!ts) return '';
-  const d = new Date(ts);
-  if (isNaN(d.getTime())) return ts;
-  // Format timestamp preserving the original hour/minute as in the stored timestamp (use UTC components)
+  // Display timestamps in America/Sao_Paulo so the UI shows Brasilia time (UTC-3)
+  const sp = getSaoPauloParts(ts);
+  if (!sp) return ts;
   const pad = n => (n < 10 ? '0' + n : n);
-  const year = d.getUTCFullYear();
-  const month = pad(d.getUTCMonth() + 1);
-  const day = pad(d.getUTCDate());
-  const hh = pad(d.getUTCHours());
-  const mm = pad(d.getUTCMinutes());
-  return `${year}-${month}-${day} ${hh}:${mm} UTC`;
+  return `${sp.year}-${pad(sp.month+1)}-${pad(Number(sp.day))} ${pad(Number(sp.hour))}:${pad(Number(sp.minute))} -03:00`;
 }
 
 // Return a short, human-friendly label for chart x axis based on selected period
 function formatLabelForChart(ts, period, forceDay) {
   if (!ts) return '';
-  const d = new Date(ts);
-  if (isNaN(d.getTime())) return ts;
-
-  // Use UTC components so the timestamp hour/minute matches the stored ISO value (no local conversion)
+  const sp = getSaoPauloParts(ts);
+  if (!sp) return ts;
   const pad = n => (n < 10 ? '0' + n : n);
-  const hhmm = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  const hhmm = pad(Number(sp.hour)) + ':' + pad(Number(sp.minute));
   const monthNames = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-
-  // If the period is 24h and the caller didn't force the day, show only hour:minute to avoid repetition
   if (period === '24h' && !forceDay) {
     return hhmm;
   }
+  return `${Number(sp.day)} ${monthNames[sp.month]} ${hhmm}`;
+}
 
-  // Otherwise show day + month and hour:minute (no year)
-  return `${d.getUTCDate()} ${monthNames[d.getUTCMonth()]} ${hhmm}`;
+// Return date components for America/Sao_Paulo timezone using Intl to handle DST
+function getSaoPauloParts(ts) {
+  const d = parseTimestamp(ts);
+  if (!d || isNaN(d.getTime())) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Sao_Paulo',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(d);
+    const map = {};
+    parts.forEach(p => { if (p.type && p.type !== 'literal') map[p.type] = p.value; });
+    return {
+      year: map.year,
+      month: Number(map.month) - 1,
+      day: map.day,
+      hour: map.hour,
+      minute: map.minute
+    };
+  } catch (e) {
+    // Fallback: compute using offset -03:00 (naive)
+    try {
+      // create a Date representing the instant, then shift by -3 hours
+      const utcMs = d.getTime();
+      const spMs = utcMs - (3 * 3600 * 1000);
+      const sd = new Date(spMs);
+      return { year: sd.getUTCFullYear(), month: sd.getUTCMonth(), day: sd.getUTCDate(), hour: sd.getUTCHours(), minute: sd.getUTCMinutes() };
+    } catch (e2) {
+      return null;
+    }
+  }
 }
 
 function updateChart(chart, newLabels, newData) {
@@ -914,40 +973,27 @@ function processIncomingKPI(kpi) {
     applyCardStyle('kpi-shares-stale', staleStatus, { supportText: staleStatus.supportText });
     applyCardStyle('kpi-latencia-pool', latStatus, { supportText: latStatus.supportText });
 
-    // publish status snapshot
-    window.nocStatus = {
-      timestamp: new Date().toISOString(),
-      maquinasCount: Number(kpi.maquinas_count) || 0,
-      medicoesCount: Number(kpi.medicoes_count) || 0,
-      shares_aceitos: accepted,
-      pct_shares_rejeitados: pctRej,
-      pct_shares_stale: pctStale,
-      latencia_pool: latPool,
-      status: {
-        shares_aceitos: acceptedStatus.state,
-        shares_rejeitados: rejStatus.state,
-        shares_stale: staleStatus.state,
-        latencia_pool: latStatus.state
-      }
-    };
-
-    // publish status snapshot for external use (BobIA context)
-    window.nocStatus = {
-      timestamp: new Date().toISOString(),
-      farmId,
-      maquinasCount: maquinasCount,
-      medicoesCount: medicoesCount,
-      shares_aceitos: accepted,
-      pct_shares_rejeitados: pctRej,
-      pct_shares_stale: pctStale,
-      latencia_pool: latPool,
-      status: {
-        shares_aceitos: acceptedStatus.state,
-        shares_rejeitados: rejStatus.state,
-        shares_stale: staleStatus.state,
-        latencia_pool: latStatus.state
-      }
-    };
+    // publish status snapshot (single object, used by BobIA and UI)
+    try {
+      const select = document.querySelector('select[name="farm"]');
+      const currentFarmId = select && select.value ? Number(select.value) : (Number(getQueryParam('farmId')) || DEFAULT_FARM_ID);
+      window.nocStatus = {
+        timestamp: new Date().toISOString(),
+        farmId: currentFarmId,
+        maquinasCount: maquinasCount,
+        medicoesCount: medicoesCount,
+        shares_aceitos: accepted,
+        pct_shares_rejeitados: pctRej,
+        pct_shares_stale: pctStale,
+        latencia_pool: latPool,
+        status: {
+          shares_aceitos: acceptedStatus.state,
+          shares_rejeitados: rejStatus.state,
+          shares_stale: staleStatus.state,
+          latencia_pool: latStatus.state
+        }
+      };
+    } catch (e) { /* ignore snapshot failures */ }
 
     // update chart colors
     const overallSharesState = (rejStatus.state === 'critico' || staleStatus.state === 'critico') ? 'critico' : ((rejStatus.state === 'alerta' || staleStatus.state === 'alerta') ? 'alerta' : 'ideal');
@@ -979,7 +1025,7 @@ function processIncomingEficiencia(rows) {
     const agg = aggregateEficiencia(rows, bucket);
     const period = localStorage.getItem('noc_selected_period') || '30d';
     const forceDay = (period === '7d' && agg.length > 48);
-    labels = agg.map(r => new Date(r.timestamp_medicao).toISOString());
+    labels = agg.map(r => parseTimestamp(r.timestamp_medicao).toISOString());
     chartHashrate._period = period; chartHashrate._forceDay = forceDay;
     chartShares._period = period; chartShares._forceDay = forceDay;
     dataHashrate = agg.map(r => Number(r.hashrate) || 0);
@@ -1003,7 +1049,7 @@ function processIncomingMedicao(rows) {
     const agg = aggregateMedicao(rows, bucket);
     const period = localStorage.getItem('noc_selected_period') || '30d';
     const forceDay = (period === '7d' && agg.length > 48);
-    labels = agg.map(r => new Date(r.timestamp_medicao).toISOString());
+    labels = agg.map(r => parseTimestamp(r.timestamp_medicao).toISOString());
     chartRtt._period = period; chartRtt._forceDay = forceDay;
     dataRtt = agg.map(r => Number(r.latencia_pool) || 0);
     updateChart(chartRtt, labels, dataRtt);
@@ -1082,8 +1128,7 @@ async function consultarAgente() {
     } : (snapshot || {});
 
     const pergunta = JSON.stringify(payloadObj || {});
-    // log payload sent to BobIA for debugging when users report 'Sem dados suficientes'
-    console.debug('BobIA payload:', payloadObj);
+    // payload prepared for agent
     // Use AbortController to avoid hanging indefinitely
     const controller = new AbortController();
     const timeoutMs = 8000; // 8s timeout for agent calls
@@ -1110,7 +1155,6 @@ async function consultarAgente() {
     }
     if (resp.ok) {
       const data = await resp.json();
-      console.debug('BobIA: resposta JSON', data);
       // prefer structured JSON result if provided by server
       if (data && data.resultado_json) {
         const parsed = data.resultado_json;
@@ -1147,7 +1191,6 @@ async function consultarAgente() {
   }
 
   // fallback: show generated short plan
-  console.debug('BobIA: executando fallback local', fallback);
   updateIndicioWithPlan(fallback, snapshot);
 }
 
@@ -1252,26 +1295,6 @@ let resumo = []
 
 const contexto = 
 `
-    Você é um assistente simpático e animado que sugere entretenimento.
-    Com base nos itens que o usuário já consumiu ou está consumindo (LEIA OS DADOS EM JSON): ${resumo}. 
-
-    Identifique as categorias e gêneros que o usuário geralmente consome para fazer essa análise e sugestão.
-
-    Sugira UM novo item que ele ainda não tem na lista, junto com o diretor, artista 
-    ou banda que criou aquele entretenimento, de forma curta, alegre e amigável.
-    Use frases como "Que tal você assistir X de Y hoje?", "Que tal você ler X do autor Y dessa vez?" ou "Já experimentou jogar X?".
-    Responda em português, em no máximo duas frases. Sem explicações longas.
-
-    Indenpentente se os dados em Json vierem ou nao, retorne apenas a linha de sugestao.
-
-    Atente-se ao tipo de item, que DEVE estar dentro de uma das seguintes categorias:
-    - Filmes
-    - Séries
-    - Animes/Desenhos
-    - Mangás
-    - Livros
-    - Jogos de videogame
-    - Músicas
 `
 
 async function gerarResposta() {

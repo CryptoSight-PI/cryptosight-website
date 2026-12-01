@@ -10,9 +10,10 @@ Start / dev commands (exact)
 - Run with automatic restarts only (nodemon, no Tailwind watch): npm run dev
 Environment selection (important, non-obvious)
 - The app decides which .env file to load based on a hard-coded variable at the top of app.js:
-- app.js contains a line: var ambiente_processo = 'desenvolvimento'
-- If set to 'desenvolvimento' the code loads web-data-viz/.env.dev; if 'producao' it loads web-data-viz/.env
-- To switch environments change that literal in app.js (comment/uncomment the appropriate line as the file itself instructs).
+  - app.js contains a literal: var ambiente_processo = 'desenvolvimento'
+  - If set to 'desenvolvimento' the code will try to load .env.dev; if 'producao' it will load .env
+  - If .env.dev is missing the server will still run; app.js also attempts to load CHAVE_GEMINI from .env as a fallback when needed.
+  - To switch environments change that literal in app.js.
 - Note: config.js reads process.env.AMBIENTE_PROCESSO and expects exactly "desenvolvimento" or "producao"; if that value is missing or different the DB helper will reject.
 - The .env and .env.dev files already contain AMBIENTE_PROCESSO and DB/APP settings. If your DB password contains special characters keep the quotes as in the provided files.
 Database

@@ -1,5 +1,4 @@
-// Simple service to fetch NOC data from the backend
-// API_BASE can be set globally (window.NOC_API_BASE) when serving the HTML statically
+// NOC API fetch helpers
 const API_BASE = (typeof window !== 'undefined' && window.NOC_API_BASE) ? window.NOC_API_BASE : '';
 
 function fetchKPIs(farmId = 1, period = '30d') {
@@ -44,12 +43,5 @@ function fetchFarmsByCompany(companyId = 1) {
   });
 }
 
-/* export functions to global scope so noc-chart.js can call them (app isn't using modules) */
-window.nocService = {
-  fetchKPIs,
-  fetchEficiencia,
-  fetchMedicaoRede,
-  fetchEficienciaAgg,
-  fetchMedicaoRedeAgg,
-  fetchFarmsByCompany
-};
+// export to global scope
+window.nocService = { fetchKPIs, fetchEficiencia, fetchMedicaoRede, fetchEficienciaAgg, fetchMedicaoRedeAgg, fetchFarmsByCompany };
