@@ -455,7 +455,7 @@
         let valorTxt = v("valor").replace(",", ".");
         let diaTxt = v("diaalugado");
         let valorNum = valorTxt === "" ? 0 : Number(valorTxt);
-        let diaNum = diaTxt === "" ? 0 : Number(diaTxt).checked;
+        let diaNum = diaTxt === "" ? 0 : Number(diaTxt);
         return {
             nome: v("nome"),
             cep: v("cep"),
@@ -466,7 +466,7 @@
             numero: v("numero"),
             complemento: v("complemento"),
             valor: Number.isFinite(valorNum) ? valorNum : 0,
-            categoria: document.getElementById(`iptalugadofarm${sufixo}`).checked ? "Local de Farm alugado" : comprado ? "Local de Farm comprado" : null,
+            categoria: document.getElementById(`iptalugadofarm${sufixo}`).checked ? "Local de Farm alugado" : document.getElementById(`iptcompradofarm${sufixo}`).checked ? "Local de Farm comprado" : null,
             dia_aluguel: document.getElementById(`iptalugadofarm${sufixo}`).checked && Number.isFinite(diaNum) && diaNum >= 1 ? diaNum : null,
             id_usuario: sessionStorage.ID_USUARIO
         };

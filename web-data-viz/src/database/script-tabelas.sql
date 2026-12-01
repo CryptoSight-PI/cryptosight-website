@@ -139,7 +139,7 @@ create table maquina_componente(
      index idx_mc_componente (id_componente)
     );
     
-    create table criptomoeda(
+create table criptomoeda(
     id int primary key auto_increment,
     nome varchar(100),
     simbolo varchar(20) unique,
@@ -147,7 +147,7 @@ create table maquina_componente(
     atualizacao timestamp default current_timestamp on update current_timestamp
     );
     
-    create table maquina_criptomoeda(
+create table maquina_criptomoeda(
     id int primary key auto_increment,
     id_maquina int,
     id_criptomoeda int,
@@ -158,9 +158,8 @@ create table maquina_componente(
     );
 
 
-
-create table alerta (
-	id int auto_increment primary key,
+create table alerta(
+    id int auto_increment primary key,
 	id_mc int not null,
 	descricao varchar(255),
 	severidade varchar(20) not null,
@@ -169,11 +168,19 @@ create table alerta (
 	status varchar(10) not null, 
 	data_hora_resolvido datetime null,
 	chave_jira varchar(20),
+	e_reincidente tinyint(1) not null default 0,
+	id_alerta_principal int null,
 	criacao timestamp default current_timestamp,
 	atualizacao timestamp default current_timestamp on update current_timestamp,
 	constraint chk_status check (status in('resolvido', 'a resolver')),
+	constraint chk_reincidente check (
+		(e_reincidente = 0 and id_alerta_principal is null)
+		or (e_reincidente = 1 and id_alerta_principal is not null)
+	),
 	constraint fk_alerta_mc foreign key (id_mc) references maquina_componente(id),
-	index idx_alerta_mc (id_mc)
+	constraint fk_alerta_principal foreign key (id_alerta_principal) references alerta(id),
+	index idx_alerta_mc (id_mc),
+	index idx_alerta_principal (id_alerta_principal)
 );
 
 create table pagamento (
@@ -188,4 +195,44 @@ create table pagamento (
     constraint chk_categoria check (categoria in('Local de Farm comprado', 'Componente comprado', 'Rig comprada', 'Componente trocado')),
     constraint fk_pagamento_responsavel foreign key(id_usuario) references usuario(id),
     constraint fk_pagamento_farm foreign key(id_farm) references farm(id)
+);
+
+
+create table medicao_rede (
+	id int auto_increment,
+    id_farm int,
+    latencia_pool int,
+    latencia_dns int,
+    latencia_gateway int,
+    timestamp_medicao timestamp default current_timestamp,
+    constraint pk_id_id_farm primary key (id, id_farm),
+    constraint fk_id_farm foreign key (id_farm) references farm(id),
+	index idx_timestamp (timestamp_medicao)
+) auto_increment = 100;
+
+
+create table eficiencia_maquina (
+	id int auto_increment,
+    id_maquina int,
+    status bit default 1,
+    hashrate int,
+    shares_aceitos int,
+    shares_rejeitados int,
+    shares_stale int,
+    timestamp_medicao timestamp default current_timestamp,
+    
+    constraint pk_id_id_maquina primary key (id, id_maquina),
+    constraint fk_id_maquina foreign key (id_maquina) references maquina(id)
+) auto_increment = 100;
+
+CREATE INDEX idx_eficiencia_maquina_tempo 
+ON eficiencia_maquina (id_maquina, timestamp_medicao);
+
+create table energia_pue (
+ id_registro int  auto_increment primary key,
+ id_maquina int,
+ mac_adress varchar(50),
+ soma_energia float,
+ hora_registro datetime,
+  constraint id_maquina foreign key (id_maquina) references maquina (id)
 );
