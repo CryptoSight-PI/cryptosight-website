@@ -101,9 +101,29 @@
                     sessionStorage.ID_EMPRESA = json.idEmpresa;
 
                     setTimeout(function () {
+                        console.log(json.cargo)
                         if (json.cargo == "SuperAdmin" || json.cargo == "Administrador") {
+<<<<<<< HEAD
                             window.location = "user-register.html";
                         } else if (json.cargo="AnalistaNOC") {
+=======
+                            fetch("/api-java/empresa", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify({
+                                    empresaId: Number(json.idEmpresa)
+                                })
+                            }).then(function (respostaJava) {
+                                console.log("Resposta do Java:", respostaJava.status);
+                                window.location = "user-register.html";
+                            }).catch(function (erro) {
+                                console.log("Erro ao enviar ID da empresa para o Java:", erro);
+                                window.location = "user-register.html";
+                            });
+                        } else if (json.cargo == "AnalistaNOC") {
+>>>>>>> main
                             window.location = "./dash-noc/dashboard-noc.html"
                         } else {
                             window.location = "./dash-analista/dashboard-geral.html";

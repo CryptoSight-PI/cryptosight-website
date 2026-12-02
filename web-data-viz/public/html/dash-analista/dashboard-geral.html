@@ -7,52 +7,24 @@
     <link rel="icon" href="../../assets/imgs/logo.png">
     <link rel="stylesheet" href="../../css/output.css">
     <link rel="stylesheet" href="../../css/style.css">
-    <title>Dashboard - Visão Geral</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>Painel-Macrovisão</title>
 </head>
 
-<body class="h-screen w-screen pl-15 bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white bg-fixed overflow-x-hidden">
-    <!-- Navbar -->
+<body class="min-h-screen w-screen pl-15 bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white bg-fixed overflow-x-hidden">
     <dialog class="bg-[#0C1F19] flex flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
         <img src="../../assets/imgs/logo.png" class="absolute self-center-safe justify-self-center-safe h-10 group-hover:h-15 transition-all duration-300 ease-in-out">
         <a href="">
         <div class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 mr-2 mt-30 mb-2 hover:cursor-pointer w-10.5 group-hover:w-64 transition-all duration-300 ease-out bg-[#144840]">
             <img src="../../assets/icones-dash/geral-verde.svg">
-            <p class="hidden group-hover:block text-[#00E6A6] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Visão Geral</p>
+            <p class="hidden group-hover:block text-[#00E6A6] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Macrovisão</p> 
         </div>
         </a>
-        <a href="">
-        <div class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 w-13 hover:cursor-pointer">
+        <div onclick="abrirFarms()" class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 w-13 hover:cursor-pointer">
             <img src="../../assets/icones-dash/maquinas.svg">
             <p class="hidden group-hover:block text-[#A0B5AC] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Máquinas</p>
         </div>
-        </a>
-        <a href="">
-        <div class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 w-13 hover:cursor-pointer">
-            <img src="../../assets/icones-dash/alertas.svg">
-            <p class="hidden group-hover:block text-[#A0B5AC] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Alertas</p>
-        </div>
-        </a>
-<!-- 
-        <div class="h-0.1 border-3 border-[#207F70] rounded-xl ml-2 mt-10 mb-10 w-10.5 group-hover:w-64 transition-all duration-300 ease-out"></div>
-
-        <a href="">
-        <div class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 w-13 hover:cursor-pointer">
-            <img src="../../assets/icones-dash/house-plus.svg">
-            <p class="hidden group-hover:block text-[#A0B5AC] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Adicionar Farm</p>
-        </div>
-        </a>
-        <a href="">
-        <div class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 w-13 hover:cursor-pointer">
-            <img src="../../assets/icones-dash/server-plus.svg">
-            <p class="hidden group-hover:block text-[#A0B5AC] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Adicionar Rig</p>
-        </div>
-        </a>
-        <a href="">
-        <div class="rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-2 w-13 hover:cursor-pointer">
-            <img src="../../assets/icones-dash/user-plus.svg">
-            <p class="hidden group-hover:block text-[#A0B5AC] justify-center self-center text-sm ml-3 text-nowrap font-inter font-semibold">Adicionar Usuário</p>
-        </div>
-        </a> -->
+        <div id="lista_farms" class="hidden group-hover:block ml-6 mr-2 text-sm text-[#A0B5AC] overflow-y-auto max-h-[50vh]"></div>
 
         <a href="../../index.html">
         <div class="absolute rounded-2xl flex flex-row pl-2 pr-2 pt-3 pb-3 ml-3 w-13 hover:cursor-pointer bottom-3">
@@ -62,524 +34,806 @@
         </a>
     </dialog>
 
-    <!-- Cabeçalho -->
-    <div class="border-b border-[#207F70] flex flex-row justify-between p-5 pl-10 pr-15 place-content-center">
-        <div class="flex flex-row gap-5">
+    <!-- Cabeçalho-->
+    <div class="border-b border-[#207F70] flex flex-row flex-wrap gap-4 justify-between p-5 pl-10 pr-15 place-content-center">
+        <div class="flex flex-row flex-wrap gap-5">
             <div class="bg-[#207F70] rounded-2xl pl-4 pr-6 pt-3 pb-3 flex flex-row">
                 <img src="../../assets/imgs/bitdeer-logo.svg" alt="">
-                <p class="font-space-mono ml-3 font-semibold text-sm text-nowrap place-content-center">Bitdeer Technologies Group</p>
+                <p id="nome_empresa" class="font-space-mono ml-3 font-semibold text-sm text-nowrap place-content-center">Bitdeer Technologies Group</p>
             </div>
-            <button class="bg-transparent rounded-2xl border border-[#207F70] place-content-center flex flex-row pl-4 pr-4 pt-3 pb-3 hover:cursor-pointer hover:bg-[#00000025] transition-colors duration-100 ease-in-out">
-                <img src="../../assets/imgs/download.svg" class="">
-                <p class="font-space-mono ml-3 text-sm text-nowrap place-content-center">Exportar relatório</p>
-            </button>
+            
         </div>
         <div class="flex flex-row align-baseline">
-            <p class="font-space-mono font-bold place-self-center mr-3 text-lg">Luiz Oliveira</p>
-            <img src="../../assets/imgs/Luiz.png" class="rounded-4xl border border-[#207F70] p-0.5">
+            <p id="nome_usuario" class="font-space-mono font-bold place-self-center mr-3 text-lg">Luiz Oliveira</p>
+            <label class="relative cursor-pointer group" title="Alterar foto">
+                <img id="foto_usuario" src="../../assets/imgs/foto-template.jpg" class="size-15 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="enviarFoto(this)">
+            </label>  
         </div>
     </div>
 
-    <!-- Visão geral -->
-    <p class="ml-10 mr-15 mt-7 mb-8 text-3xl font-ibm-mono font-semibold">Visão geral das farms<span class="text-[#808080] text-sm p-2">(nos últimos 30 dias)</span></p>
-    <div class="bg-linear-to-r from-[#0C1F19] to-[#0E3226] border border-[#207F70] rounded-2xl ml-10 mr-15 pr-10 pl-10 pb-9 pt-9">
-        <div class="mb-7 justify-between flex flex-row">
-            <div>
-                <p class="text-sm font-inter">Uptime total</p>
-                <div class="flex flex-row">
-                    <img src="../../assets/icones-dash/seta.svg">
-                    <img src="../../assets/icones-dash/seta-baixo.svg" class="hidden">
-                    <p class="text-2xl font-bold text-[#207F70] font-ibm-mono"><span id="uptime" class="text-3xl text-white pr-1">98</span>%</p>
-                </div>
-                <p class="text-[#808080] text-sm p-2 font-ibm-mono -mt-2 pl-0">Ideal: <span id="uptime_ideal">100</span>%</p>
-            </div>
-            <div>
-                <p class="text-sm font-inter">Alertas em atividade</p>
-                <div class="flex flex-row">
-                    <img src="../../assets/icones-dash/seta-baixo.svg">
-                    <img src="../../assets/icones-dash/seta.svg" class="hidden">
-                    <p class="text-2xl font-bold text-[#207F70] font-ibm-mono"><span id="alertas_ativos" class="text-3xl text-white">11</span></p>
-                </div>
-                <p class="text-[#808080] text-sm p-2 font-ibm-mono -mt-2 pl-0">Ideal: <span id="alertas_ideal">0</span></p>
-            </div>
-            <div>
-                <p class="text-sm font-inter">Hashrate total</p>
-                <div class="flex flex-row">
-                    <img src="../../assets/icones-dash/seta.svg">
-                    <img src="../../assets/icones-dash/seta-baixo.svg" class="hidden">
-                    <p class="text-2xl font-bold text-[#207F70] font-ibm-mono"><span id="hashrate_total" class="text-3xl text-white pr-1">7.70</span>PH/s</span></p>
-                </div>
-                <p class="text-[#808080] text-sm p-2 font-ibm-mono -mt-2 pl-0">Ideal: <span id="hashrate_ideal">0</span> PH/s</p>
-            </div>
-            <div>
-                <p class="text-sm font-inter">Consumo total</p>
-                <div class="flex flex-row">
-                    <img src="../../assets/icones-dash/seta.svg" class="hidden">
-                    <img src="../../assets/icones-dash/seta-baixo.svg">
-                    <p class="text-2xl font-bold text-[#207F70] font-ibm-mono"><span id="consumo_total" class="text-3xl text-white pr-1">130.0</span>kW</p>
-                </div>
-                <p class="text-[#808080] text-sm p-2 font-ibm-mono -mt-2 pl-0">Ideal: <span id="consumo_ideal">0</span> kW</p>
-            </div>
-            <div>
-                <p class="text-sm font-inter">Eficiencia media aproximada</p>
-                <div class="flex flex-row">
-                    <img src="../../assets/icones-dash/seta.svg" class="hidden">
-                    <img src="../../assets/icones-dash/seta-baixo.svg">
-                    <p class="text-2xl font-bold text-[#207F70] font-ibm-mono"><span id="eficiencia_rig" class="text-3xl text-white pr-1">66</span>J/TH</p>
-                </div>
-                <p class="text-[#808080] text-sm p-2 font-ibm-mono -mt-2 pl-0">Ideal: <span id="eficiencia_ideal">0</span> J/TH</p>
-            </div>
-        </div>
-        <div>
-            <div class="flex flex-row justify-between gap-1 font-space-mono mb-2">
-                <p>Saúde das Rigs</p>
-                <p> <span id="num_ok"></span> Ok · 
-                    <span id="num_atencao"></span> Atenção · 
-                    <span id="num_critica"></span> Crítica · 
-                    <span id="num_offline"></span> Offline</p>
-            </div>
-            <div class="h-5 overflow-hidden flex flex-row rounded-md">
-                <div role="progressbar" id="porcento_ok" style="width: 69%;" class="bg-[#00E6A6]"></div>
-                <div role="progressbar" id="porcento_atencao" style="width: 19%;" class="bg-[#FFAE00]"></div>
-                <div role="progressbar" id="porcento_critica" style="width: 7%;" class="bg-[#E00027]"></div>
-                <div role="progressbar" id="porcento_offline" style="width: 5%;" class="bg-[#808080]"></div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Filtros -->
-    <div class="flex flex-row ml-10 mr-15 mt-5">
-        <button onclick="filtro(listaIncidente,'listaIncidente', 'Rigs com Incidentes', 'filtro_total')" class="text-sm rounded-2xl pl-3 pr-3 p-2 border ml-2 hover:cursor-pointer filtro-selecionado transition-colors duration-100 ease-in-out"  id="filtro_total">Incidentes <span id="rigs_incidente_filtro"></span></button>        
-        <button onclick="filtro(listaCritica,'listaCritica', 'Rigs em estado Crítico','filtro_criticas')" class="text-sm rounded-2xl pl-3 pr-3 p-2 border ml-2 hover:cursor-pointer filtro transition-colors duration-100 ease-in-out"  id="filtro_criticas">Críticas <span id="rigs_criticas_filtro"></span></button>
-        <button onclick="filtro(listaOff,'listaOff', 'Rigs Offline','filtro_offline')" class="text-sm rounded-2xl pl-3 pr-3 p-2 border ml-2 hover:cursor-pointer filtro transition-colors duration-100 ease-in-out"  id="filtro_offline">Offline <span id="rigs_offline_filtro"></span></button>
-        <button onclick="filtro(listaAtencao,'listaAtencao', 'Rigs que necessitam atenção','filtro_atencao')" class="text-sm rounded-2xl pl-3 pr-3 p-2 border ml-2 hover:cursor-pointer filtro transition-colors duration-100 ease-in-out"  id="filtro_atencao">Atenção <span id="rigs_atencao_filtro"></span></button>
-        <button onclick="filtro(listaTodas,'listaTodas', 'Todas as Rigs','filtro_saudaveis')" class="text-sm rounded-2xl pl-3 pr-3 p-2 border ml-2 hover:cursor-pointer filtro transition-colors duration-100 ease-in-out"  id="filtro_saudaveis">Todas <span id="rigs_total_filtro"></span></button>
-    </div>
-
-    <!-- Restante -->
-    <div class="lg:grid grid-cols-3 ml-10 mr-15 mt-3 gap-5">
-        <div class="col-span-2">
-    <!-- Fazenda A -->
-            <div id="area_rigs" class="bg-[#0C1F19] border border-[#207F70] pb-8 pt-8 pl-10 pr-10 rounded-2xl mb-10">
-                <div class="flex flex-row justify-between">
-                    <p id="nome_card" class="font-semibold font-inter text-2xl mb-10">Rigs com incidentes</p>
-                    <p class="font-space-mono text-sm"><span id="rigs_ativas"></span>/<span id="rigs_total"></span> online · <span id="rigs_com_alertas"></span> alertas</p>
-                </div>
-            </div>
-        </div>
-    
-    <!-- Alertas e mais informações -->
-
-        <div>
-            <div id="rig_individual" class="bg-[#0C1F19] border border-[#207F70] pb-6 pt-6 pr-6 pl-6 rounded-2xl">
-                <p>Clique em um dos cards para selecionar uma Rig</p>
-            </div>
-        </div>
-    </div>
-</body>
-</html>
-<script>
-    let lista = []
-    let listaTodas = []
-    let listaIncidente = []
-    let listaAtencao = []
-    let listaCritica = []
-    let listaOff = []
-    let listaOk = []
-    let filtroSelec = "filtro_total"
-
-    window.onload = carregarDadosSite()
-
-    function sortearJSON(){
-        let contador = 0;
-        let contaFarm = 0
-        let setor = 1
-        let idRig = 1
-        let problemas = 10
-        let offlines = 3
-
-        while (contador < 42){
-            contador++
-            let rng = problemas > 0 ? Math.round(Math.random()*(4-1)+1) : 4
-            let problema = Number((Math.random()*(4-1)+1).toFixed(0))
-
-            let farm = contaFarm <= 21? "A":"B"
-            let status = rng == 1? "critico" : rng == 2? "offline" : rng == 3? "atencao" : "ok"
-            let hash = 0
-            let gpu = 0
-            let temperatura = 0
-            let consumo = 0
-            let atualizada = Math.ceil(Math.random()*(120-1)+1)
+    <div class="ml-5 mr-5 md:ml-10 md:mr-15 pb-10 flex flex-col gap-4 font-[Inter] tabular-nums text-[#eaf3f0]">
+        <div class="mt-7 mr-15 flex flex-row items-center gap-2 text-sm font-space-mono text-[#A0B5AC]">
+            <span class="text-white font-semibold text-2xl">Macrovisão</span> <span id="ultima_coleta" class="whitespace-nowrap text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>Última coleta</span>
             
-            let nomeRig = ""
-
-            if (rng == 1){
-                problemas--
-                if (problema == 1){
-                    // Caso 1 - Alta Temperatura
-                    console.log("Critico 1")
-                    hash = parseFloat((Math.random()*(120-100)+100).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(100-95)+95)
-                    temperatura = Math.ceil(Math.random()*(98-85)+85)
-                    consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-
-                } else if (problema == 2){
-                    // Caso 2 - GPU com defeito
-                    console.log("Critico 2")
-                    hash = parseFloat((Math.random()*(50-40)+40).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(70-60)+60)
-                    temperatura = Math.ceil(Math.random()*(65-45)+45)
-                    consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-
-                } else if (problema == 3){
-                    // Caso 3 - Hash coletado anormal
-                    console.log("Critico 3")
-                    hash = parseFloat((Math.random()*(12-10)+10).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(100-95)+95)
-                    temperatura = Math.ceil(Math.random()*(65-45)+45)
-                    consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-
-                } else if (problema == 4){
-                    // Caso 4 - Gasto excessivo de energia
-                    console.log("Critico 4")
-                    hash = parseFloat((Math.random()*(120-100)+100).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(100-95)+95)
-                    temperatura = Math.ceil(Math.random()*(65-45)+45)
-                    consumo = parseFloat((Math.random()*(10.5-9)+9).toFixed(1))
-                }
-            } else if (rng == 2){
-                if(offlines == 0){
-                    contador--
-                    continue
-                }
-                problemas--
-                offlines--
-                console.log("Offline")
-                status = "offline"
-            } else if (rng == 3){
-                problemas--
-                if (problema == 1){
-                    // Caso 1 - Rig esquentando
-                    console.log("Atencao 1")
-                    hash = parseFloat((Math.random()*(120-100)+100).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(100-95)+95)
-                    temperatura = Math.ceil(Math.random()*(80-71)+71)
-                    consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-
-                } else if (problema == 2){
-                    // Caso 2 - GPU anormal
-                    console.log("Atencao 2")
-                    hash = parseFloat((Math.random()*(100-90)+90).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(80-75)+80)
-                    temperatura = Math.ceil(Math.random()*(65-45)+45)
-                    consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-
-                } else if (problema == 3){
-                    // Caso 3 - Hash coletado anormal
-                    console.log("Atencao 3")
-                    hash = parseFloat((Math.random()*(90-80)+80).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(100-95)+95)
-                    temperatura = Math.ceil(Math.random()*(65-45)+45)
-                    consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-
-                } else if (problema == 4){
-                    // Caso 4 - Gasto excessivo de energia
-                    console.log("Atencao 4")
-                    hash = parseFloat((Math.random()*(120-100)+100).toFixed(1))
-                    gpu = Math.ceil(Math.random()*(100-95)+95)
-                    temperatura = Math.ceil(Math.random()*(65-45)+45)
-                    consumo = parseFloat((Math.random()*(8-4)+4).toFixed(1))
-                }
-            } else {
-                console.log("Ok")
-                hash = parseFloat((Math.random()*(120-100)+100).toFixed(1))
-                gpu = Math.ceil(Math.random()*(100-95)+95)
-                temperatura = Math.ceil(Math.random()*(65-45)+45)
-                consumo = parseFloat((Math.random()*(3.5-2)+2).toFixed(1))
-            }
-
-            if(setor <= 3){
-                if (idRig <= 7){
-                    nomeRig = `MR0${setor}-0${idRig}${farm}`
-                    idRig++
-                } else {
-                    idRig = 1
-                    nomeRig = `MR0${setor}-0${idRig}${farm}`
-                    setor++
-                }
-            } else {
-                setor = 1
-                nomeRig = `MR0${setor}-0${idRig}${farm}`
-            }
-
-            rig = {
-                "nome": nomeRig,
-                "farm": farm,
-                "status": status,
-                "hash": hash,
-                "gpu": gpu,
-                "temperatura": temperatura,
-                "consumo": consumo,
-                "atualizada": atualizada
-            }
-
-            console.log(rig)
-
-            lista.push(rig);
-            contaFarm++
-        }
-
-        lista.forEach(farm => {
-            if (farm.status == "offline"){
-                listaOff.push(farm)
-            } else if (farm.status == "critico"){
-                listaCritica.push(farm)
-            } else if (farm.status == "atencao"){
-                listaAtencao.push(farm)
-            } else if (farm.status == "ok"){
-                listaOk.push(farm)
-            }
-        });
-
-        listaCritica.forEach(rig => {
-            listaIncidente.push(rig)
-            listaTodas.push(rig)
-        })
-
-        listaOff.forEach(rig => {
-            listaIncidente.push(rig)
-            listaTodas.push(rig)
-        })
-
-        listaAtencao.forEach(rig => {
-            listaIncidente.push(rig)
-            listaTodas.push(rig)
-        })
-
-        listaOk.forEach(rig => {
-            listaTodas.push(rig)
-        })
-    }
-
-    function carregarDadosSite(){
-        sortearJSON()
-
-        rigs_total.innerHTML = listaTodas.length
-        rigs_alertas = listaTodas.length-listaOk.length
-        num_ok.innerHTML = listaOk.length
-        num_atencao.innerHTML = listaAtencao.length
-        num_critica.innerHTML = listaCritica.length
-        num_offline.innerHTML = listaOff.length
-        porcento_ok.style.width = `${(100*listaOk.length)/listaTodas.length}%`
-        porcento_atencao.style.width = `${(100*listaAtencao.length)/listaTodas.length}%`
-        porcento_critica.style.width = `${(100*listaCritica.length)/listaTodas.length}%`
-        porcento_offline.style.width = `${(100*listaOff.length)/listaTodas.length}%`
-        rigs_incidente_filtro.innerHTML = listaIncidente.length
-        rigs_criticas_filtro.innerHTML = listaCritica.length
-        rigs_offline_filtro.innerHTML = listaOff.length
-        rigs_atencao_filtro.innerHTML = listaAtencao.length
-        rigs_total_filtro.innerHTML = listaTodas.length
-        console.log(listaTodas.length-listaOff.length)
-        rigs_ativas.innerHTML = listaTodas.length-listaOff.length
-        rigs_total.innerHTML = listaTodas.length
-        rigs_com_alertas.innerHTML = listaTodas.length-listaOk.length
-        alertas_ativos.innerHTML = listaIncidente.length
-
-        let numColunas = Math.floor(listaIncidente.length/7)
-        let somaHash = 0
-        let somaConsumo = 0
-
-        listaTodas.forEach(elemento => {
-            somaHash += Number(elemento.hash)
-            somaConsumo += Number(elemento.consumo)
-        });
-
-        let eficienciaRigs = (somaConsumo*1000)/somaHash
-        eficienciaRigs /= listaTodas.length
-        let eficienciaIdeal = ((2*42)*1000)/(120*42)
-        eficienciaIdeal /= listaTodas.length
-
-
-
-        hashrate_total.innerHTML = (somaHash/1000).toFixed(2)
-        consumo_total.innerHTML = somaConsumo.toFixed(2)
-        eficiencia_rig.innerHTML = eficienciaRigs.toFixed(2)
-        hashrate_ideal.innerHTML = ((120*42)/1000).toFixed(2)
-        consumo_ideal.innerHTML = (2*42).toFixed(2)
-        eficiencia_ideal.innerHTML = `< ${eficienciaIdeal.toFixed(2)}`
-
-
-        let coluna;
-        coluna = document.createElement("div")
-        coluna.id = "caixa_cards"
-        coluna.className = 'md:grid grid-cols-6 mb-2 gap-2 font-space-mono text-[#A0B5AC] transition-all duration-300 ease-in-out max-h-150 overflow-auto scroll-smooth scrollbar-track-transparent scrollbar-thumb-[#207F7035]'
-        for ( let i = 0; i < listaIncidente.length; i++){
-        coluna.innerHTML += `<div  onclick="selecionar('listaIncidente', ${i}, this)" id="${listaIncidente[i].nome}" class=" hover:rig-selecionada cursor-pointer ${listaIncidente[i].status} border h-fit p-3 rounded-2xl">
-    <div class="flex flex-row pb-2">
-        <div class="relative flex size-2 place-self-center">
-            <span class="absolute h-2 w-2 not-in-[.offline]:animate-ping rounded-full not-in-[.offline]:bg-[#00E6A6] opacity-75"></span>
-            <span class="relative size-2 rounded-full not-in-[.offline]:bg-[#00f1ad] bg-[#A0B5AC]"></span>
         </div>
-        <p class="pl-2">${listaIncidente[i].nome}</p>
-    </div>
-    <p class="pb-2"><span class="text-white text-xl font-bold">${listaIncidente[i].temperatura}</span>°C</p>
-    <p class="text-sm">${listaIncidente[i].hash} TH/s</p>
-    <p class="text-sm mt-3 mb">Farm ${lista[i].farm} · <br> São Paulo</p>
-    <p class="text-xs">há ${listaIncidente[i].atualizada} min</p>
-</div>`
 
-            if (i == listaIncidente.length-1 && coluna.innerHTML != ""){
-                area_rigs.appendChild(coluna)
-            }
-        }
-        area_rigs.appendChild(coluna)
-    }
+        <section aria-label="Indicadores" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-    function filtro(listaEscolhida,nomeLista,i,filtroEscolhido){
+        <!-- card clicável: abre o modal com as máquinas reincidentes do mês -->
+        <article id="kpi_reincidentes" onclick="abrirReincidentes()" onkeydown="if (event.key == 'Enter' || event.key == ' ') { event.preventDefault(); abrirReincidentes() }" role="button" tabindex="0" class="flex min-w-0 flex-col rounded-2xl border border-t-[3px] border-[#207F70]/50 border-t-[#6d6f6e] bg-[#0d1f18] px-5 pt-3.5 pb-4 cursor-pointer transition-colors hover:bg-[#102a21]">
+            <p class="text-[13px] font-medium">Farm com mais reincidentes · <span id="reincidentes_mes">...</span></p>
+            <p id="reincidentes_valor" class="mt-2 truncate font-space-mono text-[26px] leading-tight font-bold sm:text-[28px]">...</p>
+            <div class="mt-auto pt-3 text-xs text-[#A0B5AC]">
+                <p id="reincidentes_detalhe">Carregando...</p>
 
-        antiga = document.getElementsByClassName("filtro-selecionado")[0]
-        nova = document.getElementById(filtroEscolhido)
+                <!-- comparação com o mês passado total de TODAS as farms -->
+                <p class="mt-1 flex items-center gap-1.5">
+                    <span id="reincidentes_geral"></span>
+                    <span id="reincidentes_seta" class="inline-flex"></span>
+                </p>
+                <div class="mt-0.5 flex items-center justify-between gap-2 text-[10px]">
+                    <span id="reincidentes_anterior"></span>
+                    <span class="font-semibold whitespace-nowrap text-[#00E6A6]">Ver máquinas →</span>
+                </div>
+                <p id="texto_meta_reincidentes" class="mt-2 border-t border-[#207F70]/40 pt-1.5 text-[11px] text-[#A0B5AC]"><i id="ic_meta_reincidentes" class="fa-solid fa-bullseye mr-1 text-[#6d6f6e]"></i></p>
+            </div>
+        </article>
+        <article id="kpi_horario" class="flex min-w-0 flex-col rounded-2xl border border-t-[3px] border-[#207F70]/50 border-t-[#6d6f6e] bg-[#0d1f18] px-5 pt-3.5 pb-4">
+            <p class="text-[13px] font-medium">Dia e horário que mais dão problema</p>
+            <p id="horario_valor" class="mt-2 truncate font-space-mono text-[26px] leading-tight font-bold sm:text-[42px]">...</p>
+            <div class="mt-auto pt-3 text-xs text-[#A0B5AC]">
+                <p id="horario_detalhe">Carregando...</p>
+            </div>
+        </article>
+        <article id="kpi_uptime" class="flex min-w-0 flex-col rounded-2xl border border-t-[3px] border-[#207F70]/50 border-t-[#6d6f6e] bg-[#0d1f18] px-5 pt-3.5 pb-4">
+            <p class="text-[13px] font-medium">Máquinas em uptime</p>
+            <p id="uptime_valor" class="mt-2 truncate font-space-mono text-[26px] leading-tight font-bold sm:text-[42px]">...</p>
+            <div class="mt-auto pt-3 text-xs text-[#A0B5AC]">
+                <p id="uptime_detalhe">Carregando...</p>
+                <p id="texto_meta_uptime" class="mt-2 border-t border-[#207F70]/40 pt-1.5 text-[11px] text-[#A0B5AC]"><i id="ic_meta_uptime" class="fa-solid fa-bullseye mr-1 text-[#6d6f6e]"></i><span>Meta: 98% das máquinas online</span></p>
+            </div>
+        </article>
+        <article id="kpi_resolvidos" class="flex min-w-0 flex-col rounded-2xl border border-t-[3px] border-[#207F70]/50 border-t-[#6d6f6e] bg-[#0d1f18] px-5 pt-3.5 pb-4">
+            <p class="text-[13px] font-medium">Alertas resolvidos · <span id="resolvidos_mes">...</span></p>
+            <p id="resolvidos_valor" class="mt-2 truncate font-space-mono text-[26px] leading-tight font-bold sm:text-[42px]">...</p>
+            <div class="mt-auto pt-3 text-xs text-[#A0B5AC]">
+                <p id="resolvidos_detalhe">Carregando...</p>
+                <p class="mt-1 flex items-center gap-1.5">
+                    <span id="resolvidos_anterior"></span>
+                    <span id="resolvidos_seta" class="inline-flex"></span>
+                </p>
+                <p id="texto_meta_resolvidos" class="mt-2 border-t border-[#207F70]/40 pt-1.5 text-[11px] text-[#A0B5AC]"><i id="ic_meta_resolvidos" class="fa-solid fa-bullseye mr-1 text-[#6d6f6e]"></i><span>Meta: 96% resolvidos</span></p>
+            </div>
+        </article>
+        </section>
 
-        antiga.classList.toggle('filtro-selecionado')
-        antiga.classList.toggle('filtro')
-        nova.classList.toggle('filtro-selecionado')
-        nova.classList.toggle('filtro')
 
-        caixa_cards.innerHTML = ''
-        for(let i = 0; i < lista.length;i++){
-            caixa_cards.innerHTML += `<div onclick="selecionar('${nomeLista}', ${i}, this)" id="${listaEscolhida[i].nome}" class="${listaEscolhida[i].status} border h-fit p-3 rounded-2xl">
-    <div class="flex flex-row pb-2">
-        <div class="relative flex size-2 place-self-center">
-            <span class="absolute h-2 w-2 not-in-[.offline]:animate-ping rounded-full not-in-[.offline]:bg-[#00E6A6] opacity-75"></span>
-            <span class="relative size-2 rounded-full not-in-[.offline]:bg-[#00f1ad] bg-[#A0B5AC]"></span>
+        <section class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+
+
+            <div class="flex min-w-0 flex-col gap-4 lg:col-span-3">
+
+            <!-- grafico alertas -->
+            <div class="flex min-w-0 flex-1 flex-col rounded-2xl border border-[#207F70]/50 bg-[#0d1f18] p-4 md:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="text-lg font-semibold leading-tight">Alertas por Farm</h2>
+                        <p class="mt-1 text-xs text-[#8ea79f]">Quando os alertas acontecem</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                    
+                        <div class="inline-flex overflow-hidden rounded-lg border border-[#207F70]/50 bg-[#0b1a14]">
+                            <button id="j_24h" onclick="mudarJanela('24h')" type="button" class="px-3 py-1.5 cursor-pointer text-[#8ea79f] hover:text-white">24h</button>
+                            <button id="j_7d" onclick="mudarJanela('7d')" type="button" class="px-3 py-1.5 cursor-pointer bg-[#00644f] text-[#00E6A6]">7d</button>
+                            <button id="j_30d" onclick="mudarJanela('30d')" type="button" class="px-3 py-1.5 cursor-pointer text-[#8ea79f] hover:text-white">30d</button>
+                        </div>
+                        <label class="sr-only" for="filtro-farm">Filtrar farm</label>
+                        <select id="filtro-farm" onchange="carregarGrafico()" class="cursor-pointer rounded-lg border border-[#207F70]/50 bg-[#0b1a14] px-2.5 py-1.5 text-white">
+                            <option value="">Todas as farms</option>
+                        </select>
+                    </div>
+                </div>
+
+                <ul class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[#8ea79f]">
+                <li class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-[#ff1e3c]"></span>Crítico</li>
+                <li class="flex items-center gap-1.5"><span class="size-3 rounded-full bg-[#ffb001]"></span>Atenção</li>
+                </ul>
+
+                
+                <div class="mt-3">
+                    <div id="grafico_barras"></div>
+                    <div class="mt-1 grid grid-cols-[84px_minmax(0,1fr)_44px] sm:grid-cols-[128px_minmax(0,1fr)_124px] gap-x-2.5">
+                        <span></span>
+                        <div id="grafico_eixo" class="relative h-5 text-[10px] text-[#8ea79f]"></div>
+                        <span></span>
+                    </div>
+                </div>
+
+                <div class="mt-auto flex flex-wrap justify-between gap-2 pt-3 text-xs text-[#8ea79f]">
+                    <span id="grafico_dica">Clique em uma barra para ver os alertas e abrir o chamado no Jira</span>
+                    <span id="grafico_resumo" class="font-space-mono"></span>
+                </div>
+            </div>
+
+            <div id="painel_relatorio" class="rounded-2xl border border-[#207F70]/50 bg-[#0d1f18] p-4 md:p-5">
+                <h2 class="text-lg font-semibold leading-tight">Exportar relatório</h2>
+                <p class="mt-1 text-xs text-[#8ea79f]">PDF com os alertas do período escolhido</p>
+
+                <div class="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2.5 text-xs">
+                    <div class="flex flex-col gap-1">
+                        <label for="rel_inicio" class="text-[#8ea79f]">De</label>
+                        <input id="rel_inicio" type="date" style="color-scheme: dark" class="rounded-lg border border-[#207F70]/50 bg-[#0b1a14] px-2.5 py-1.5 text-white">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="rel_fim" class="text-[#8ea79f]">Até</label>
+                        <input id="rel_fim" type="date" style="color-scheme: dark" class="rounded-lg border border-[#207F70]/50 bg-[#0b1a14] px-2.5 py-1.5 text-white">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="rel_farm" class="text-[#8ea79f]">Farm</label>
+                        <select id="rel_farm" class="cursor-pointer rounded-lg border border-[#207F70]/50 bg-[#0b1a14] px-2.5 py-1.5 text-white">
+                            <option value="">Todas as farms</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="rel_componente" class="text-[#8ea79f]">Componente</label>
+                        <select id="rel_componente" class="cursor-pointer rounded-lg border border-[#207F70]/50 bg-[#0b1a14] px-2.5 py-1.5 text-white">
+                            <option value="">Todos os componentes</option>
+                        </select>
+                    </div>
+                    <label class="flex cursor-pointer items-center gap-2 pb-2 text-[#eaf3f0]">
+                        <input id="rel_reincidentes" type="checkbox" class="size-4 cursor-pointer accent-[#00E6A6]">
+                        Incluir reincidentes
+                    </label>
+                    <button id="rel_botao" type="button" onclick="gerarRelatorio()" class="ml-auto flex cursor-pointer items-center gap-2 rounded-lg bg-[#00644f] px-4 py-2 font-semibold text-[#00E6A6] hover:brightness-125 disabled:cursor-wait disabled:opacity-60">
+                        <img src="../../assets/imgs/download.svg" alt="" class="size-4">
+                        <span id="rel_botao_texto">Exportar PDF</span>
+                    </button>
+                    <p id="rel_msg" class="w-full text-[#FF1E3C] empty:hidden" role="status"></p>
+                </div>
+            </div>
         </div>
-        <p class="pl-2">${listaEscolhida[i].nome}</p>
-    </div>
-    <p class="pb-2"><span class="text-white text-xl font-bold">${listaEscolhida[i].temperatura}</span>°C</p>
-    <p class="text-sm">${listaEscolhida[i].hash} TH/s</p>
-    <p class="text-sm mt-3 mb">Farm ${listaEscolhida[i].farm} · <br> São Paulo</p>
-    <p class="text-xs">há ${listaEscolhida[i].atualizada} min</p>
-</div>`
-        }
-    }
 
-    function selecionar(nomeLista, i, elemento){
-        let listaSelect = []
-        if(nomeLista == "listaCritica"){
-            listaSelect = JSON.parse(JSON.stringify(listaCritica))
-        } else if(nomeLista == "listaAtencao"){
-            listaSelect = JSON.parse(JSON.stringify(listaAtencao))
-        } else if(nomeLista == "listaTodas"){
-            listaSelect = JSON.parse(JSON.stringify(listaTodas))
-        } else if(nomeLista == "listaIncidente"){
-            listaSelect = JSON.parse(JSON.stringify(listaIncidente))
-        } else if(nomeLista == "listaOff"){
-            listaSelect = JSON.parse(JSON.stringify(listaOff))
-        }
-
-        let statusCard = listaSelect[i].status == "critico"? "Crítico" : listaSelect[i].status == "offline" ? "Offline" : listaSelect[i].status == "atencao"? "Atenção" : "Ok"
-        console.log(nomeLista)
-        console.log(listaSelect)
-
-        let card = document.createElement("div")
-        rig_individual.innerHTML = ""
-        card.innerHTML = `<div class="flex flex-row justify-between">
+            <!-- mapa de saude (vem do ETL) -->
+            <div class="flex min-w-0 flex-col rounded-2xl border border-[#207F70]/50 bg-[#0d1f18] p-4 md:p-5 lg:col-span-2">
+                <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="font-inter text-sm mb-5 font-medium">Rig selecionada</p>
-                        <p id="modelo_selecionado" class="font-space-mono font-semibold text-xl">${listaSelect[i].nome}</p>
-                        <p class="font-inter text-sm font-medium"><span id="farm_selecionada">Farm ${listaSelect[i].farm}</span> · São Paulo
+                        <h2 class="text-lg font-semibold leading-tight">Mapa de saúde</h2>
+                        <p class="mt-1 font-space-mono text-[11px] text-[#8ea79f]">Farm › Sessão › Rig</p>
                     </div>
-                    <p id="status_selecionada" class="border border-[#7A0015] bg-[#7A001542] text-[#E00027] text-sm pl-2 pr-2 pt-1 pb-1 rounded-2xl h-fit ${listaSelect[i].status} texto_${listaSelect[i].status}">${statusCard}</p>
+                    <span id="ultima_coleta" class="whitespace-nowrap text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>Última coleta</span>
                 </div>
-                <div class="flex flex-col gap-2 mt-7 mb-7 text-[#D5D5D5]">
-                    <div class="border border-[#207F70] rounded-2xl pt-2.5 pb-2.5 pr-3 pl-3 flex flex-row justify-between">
-                        <div>
-                            <p class="text-xs font-inter">Hashrate</p>
-                            <p class="font-ibm-mono font-bold"><span id="hash_selecionada">${listaSelect[i].hash}</span> TH/s</p>
-                        </div>
-                        <img src="../../assets/icones-dash/alerta-atencao.svg" id="atencao_hash" class="place-self-center hidden h-5">
-                        <img src="../../assets/icones-dash/alerta-critico.svg" id="critico_hash" class="place-self-center hidden h-5">
-                    </div>
-                    <div class="border border-[#207F70] rounded-2xl pt-2.5 pb-2.5 pr-3 pl-3 flex flex-row justify-between">
-                        <div>
-                            <p class="text-xs font-inter">Temperatura</p>
-                            <p class="font-ibm-mono font-bold"><span id="temperatura_selecionada">${listaSelect[i].temperatura}</span> °C</p>
-                        </div>
-                        <img src="../../assets/icones-dash/alerta-atencao.svg" id="atencao_temperatura" class="place-self-center hidden h-5">
-                        <img src="../../assets/icones-dash/alerta-critico.svg" id="critico_temperatura" class="place-self-center hidden h-5">
-                    </div>
-                    <div class="border border-[#207F70] rounded-2xl pt-2.5 pb-2.5 pr-3 pl-3 flex flex-row justify-between">
-                        <div>
-                            <p class="text-xs font-inter">Consumo</p>
-                            <p class="font-ibm-mono font-bold"><span id="consumo_selecionada">${listaSelect[i].consumo}</span> W</p>
-                        </div>
-                        <img src="../../assets/icones-dash/alerta-atencao.svg" id="atencao_consumo" class="place-self-center hidden h-5">
-                        <img src="../../assets/icones-dash/alerta-critico.svg" id="critico_consumo" class="place-self-center hidden h-5">
-                    </div>
-                    <div class="border border-[#207F70] rounded-2xl pt-2.5 pb-2.5 pr-3 pl-3 flex flex-row justify-between">
-                        <div>
-                            <p class="text-xs font-inter">GPU</p>
-                            <p class="font-ibm-mono font-bold"><span id="gpu_selecionada">${listaSelect[i].gpu}</span>%</p>
-                        </div>
-                        <img src="../../assets/icones-dash/alerta-atencao.svg" id="atencao_gpu" class="place-self-center hidden h-5">
-                        <img src="../../assets/icones-dash/alerta-critico.svg" id="critico_gpu" class="place-self-center hidden h-5">
-                    </div>
+
+                <div id="mapa_saude" class="mt-4 flex max-h-140 flex-col gap-4 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-[#207F70] scrollbar-track-transparent">
+                    <p class="text-xs text-[#8ea79f]">Carregando...</p>
                 </div>
-                <button class="bg-[#0D3831] border border-[#207F70] rounded-xl font-inter font-medium w-full p-2 hover:cursor-pointer hover:bg-[#207F7025] transition-colors duration-100 ease-in-out">Abrir Dashboard da Rig</button>`
-        rig_individual.appendChild(card)
 
-        if(listaSelect[i].hash >= 80 && listaSelect[i].hash < 100){
-            atencao_hash.classList.remove("hidden")
-        } else if (listaSelect[i].hash < 80){
-            critico_hash.classList.remove("hidden")
-        } else {
-            atencao_hash.classList.add("hidden")
-            critico_hash.classList.add("hidden")
-        }
+                <ul class="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-[#8ea79f]">
+                <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-[#00E6A6]"></span>Normal</li>
+                <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-[#FFB001]"></span>Atenção</li>
+                <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-[#FF1E3C]"></span>Crítico</li>
+                <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-full bg-[#6d6f6e]"></span>Offline</li>
+                </ul>
+            </div>
+        </section>
+    </div>
 
-        if(listaSelect[i].temperatura >= 65 && listaSelect[i].temperatura < 80){
-            atencao_temperatura.classList.remove("hidden")
-        } else if (listaSelect[i].temperatura > 80){
-            critico_temperatura.classList.remove("hidden")
-        } else {
-            atencao_temperatura.classList.add("hidden")
-            critico_temperatura.classList.add("hidden")
-        }
+    <!-- modal dos alertas-->
+    <dialog id="modal-alertas" class="fixed top-auto bottom-0 left-0 right-0 mx-auto max-h-[74vh] w-full max-w-5xl flex-col rounded-t-2xl border border-b-0 border-[#207F70]/50 bg-[#0d1f18] p-0 text-white open:flex backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+        <div class="flex items-start justify-between gap-3 border-b border-[#207F70]/50 px-5 pt-4 pb-3">
+            <div class="min-w-0">
+                <h2 id="modal_titulo" class="truncate font-space-mono text-lg leading-tight font-bold">Farm</h2>
+                <p id="modal_subtitulo" class="mt-1 text-xs text-[#8ea79f]"></p>
+            </div>
+            <form method="dialog">
+                <button type="submit" aria-label="Fechar" class="grid size-9 cursor-pointer place-items-center rounded-lg border border-[#207F70]/50 text-[#8ea79f] hover:text-white">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </form>
+        </div>
+        <div id="modal_lista" class="flex min-h-0 flex-col gap-2.5 overflow-y-auto px-5 pt-3 pb-4 scrollbar-thin scrollbar-thumb-[#207F70] scrollbar-track-transparent"></div>
+    </dialog>
 
-        if(listaSelect[i].consumo >= 3.6 && listaSelect[i].consumo < 6){
-            atencao_consumo.classList.remove("hidden")
-        } else if (listaSelect[i].consumo > 6){
-            critico_consumo.classList.remove("hidden")
-        } else {
-            atencao_consumo.classList.add("hidden")
-            critico_consumo.classList.add("hidden")
-        }
+    <!-- modal das máquinas reincidentes do mês -->
+    <dialog id="modal-reincidentes" class="fixed top-auto bottom-0 left-0 right-0 mx-auto max-h-[74vh] w-full max-w-5xl flex-col rounded-t-2xl border border-b-0 border-[#207F70]/50 bg-[#0d1f18] p-0 text-white open:flex backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+        <div class="flex items-start justify-between gap-3 border-b border-[#207F70]/50 px-5 pt-4 pb-3">
+            <div class="min-w-0">
+                <h2 id="reinc_titulo" class="truncate font-space-mono text-lg leading-tight font-bold">Reincidentes</h2>
+                <p id="reinc_subtitulo" class="mt-1 text-xs text-[#8ea79f]"></p>
+            </div>
+            <form method="dialog">
+                <button type="submit" aria-label="Fechar" class="grid size-9 cursor-pointer place-items-center rounded-lg border border-[#207F70]/50 text-[#8ea79f] hover:text-white">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </form>
+        </div>
+        <div id="reinc_lista" class="flex min-h-0 flex-col gap-2.5 overflow-y-auto px-5 pt-3 pb-4 scrollbar-thin scrollbar-thumb-[#207F70] scrollbar-track-transparent"></div>
+    </dialog>
 
-        if(listaSelect[i].gpu >= 71 && listaSelect[i].gpu < 85){
-            atencao_gpu.classList.remove("hidden")
-        } else if (listaSelect[i].gpu < 71){
-            critico_gpu.classList.remove("hidden")
-        } else {
-            atencao_gpu.classList.add("hidden")
-            critico_gpu.classList.add("hidden")
-        }
+    <script>
+    var idEmpresa = sessionStorage.ID_EMPRESA
 
-        if(listaSelect[i].status == 'offline'){
-            atencao_hash.classList.add("hidden")
-            critico_hash.classList.add("hidden")
-            atencao_temperatura.classList.add("hidden")
-            critico_temperatura.classList.add("hidden")
-            atencao_consumo.classList.add("hidden")
-            critico_consumo.classList.add("hidden")
-            atencao_gpu.classList.add("hidden")
-            critico_gpu.classList.add("hidden")
-        }
-        
-        elementoAtual = document.getElementsByClassName("rig-selecionada")
-        if(elementoAtual.length > 0){
-            elementoAtual[0].classList.remove("rig-selecionada")
-        }
-        elemento.classList.add("rig-selecionada")
-        rig_individual.classList.add("h-full p-5")
+    if (sessionStorage.NOME_USUARIO) {
+        nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
     }
-</script>
+
+    const IDEAL_UPTIME = 98
+    const IDEAL_RESOLVIDOS = 96
+
+    const VERDE = "#00E6A6"
+    const AMARELO = "#FFB001"
+    const VERMELHO = "#FF1E3C"
+    const CINZA = "#6d6f6e"
+
+    const BTN_ATIVO = "px-3 py-1.5 cursor-pointer bg-[#00644f] text-[#00E6A6]"
+    const BTN_INATIVO = "px-3 py-1.5 cursor-pointer text-[#8ea79f] hover:text-white"
+
+    let agrupar = "farm"
+    let janela = "7d"
+    let farms = []
+
+    // endereço do servidor Java que gera o PDF (RelatorioServer) -YasminEloitaNascimento
+    const URL_RELATORIO = "http://localhost:8081/relatorio"
+
+    const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
+    const MES_ATUAL = MESES[new Date().getMonth()]
+    const MES_ANTERIOR = MESES[(new Date().getMonth() + 11) % 12]
+
+    const SETA_CIMA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4 3 20h18z"/></svg>'
+    const SETA_BAIXO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20 3 4h18z"/></svg>'
+    const SETA_IGUAL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>'
+
+    
+    function setaVariacao(atual, anterior, subirEhBom) {
+        let boa = "text-[#00E6A6]", ruim = "text-[#FF1E3C]"
+        if (atual > anterior) return `<span class="${subirEhBom ? boa : ruim}" title="Aumentou em relação a ${MES_ANTERIOR}">${SETA_CIMA}</span>`
+        if (atual < anterior) return `<span class="${subirEhBom ? ruim : boa}" title="Diminuiu em relação a ${MES_ANTERIOR}">${SETA_BAIXO}</span>`
+        return `<span class="text-[#8ea79f]" title="Igual a ${MES_ANTERIOR}">${SETA_IGUAL}</span>`
+    }
+
+    function textoReincidentes(qtd) {
+        return `${qtd} ${qtd == 1 ? "reincidente" : "reincidentes"}`
+    }
+
+    // evita quebrar o html se o nome tiver < ou > -YasminEloitaNascimento
+    function esc(texto) {
+        let div = document.createElement("div")
+        div.textContent = texto == null ? "" : texto
+        return div.innerHTML
+    }
+
+    // pinta o valor e a borda de cima da kpi -YasminEloitaNascimento
+    function pintarKpi(idArtigo, idValor, cor) {
+        document.getElementById(idArtigo).style.borderTopColor = cor
+        document.getElementById(idValor).style.color = cor
+    }
+
+    // verde se bateu o ideal, amarelo se ficou ate 5 pontos abaixo, vermelho se menos -YasminEloitaNascimento
+    function corPorIdeal(valor, ideal) {
+        if (valor >= ideal) return VERDE
+        if (valor >= ideal - 5) return AMARELO
+        return VERMELHO
+    }
+
+    
+    function colorirMeta(idTexto, idIcone, atingiu) {
+        let cor = atingiu ? VERDE : "#A0B5AC"
+        document.getElementById(idTexto).style.color = cor
+        document.getElementById(idIcone).style.color = cor
+    }
+
+    // kpi
+    function carregarKpis() {
+        fetch(`/dashboard-geral/kpis/${idEmpresa}`).then(r => r.json()).then(dados => {
+
+            document.getElementById("reincidentes_mes").textContent = MES_ATUAL
+
+            // valor grande = farm com mais reincidentes no mês 
+            //  seta = total de TODAS as farms x mês passado
+            let f = dados.farm_reincidentes
+            let g = dados.reincidentes_geral || { total: 0, anterior: 0 }
+            let totalGeral = Number(g.total)
+            let anteriorGeral = Number(g.anterior)
+
+            if (f) {
+                reincidentes_valor.innerHTML = esc(f.nome)
+                reincidentes_detalhe.innerHTML = `${textoReincidentes(Number(f.total))} nesta farm`
+                pintarKpi("kpi_reincidentes", "reincidentes_valor", VERMELHO)
+            } else {
+                reincidentes_valor.innerHTML = "Nenhuma"
+                reincidentes_detalhe.innerHTML = `Sem reincidência em ${MES_ATUAL}`
+                pintarKpi("kpi_reincidentes", "reincidentes_valor", VERDE)
+            }
+
+            reincidentes_geral.innerHTML = `Todas as farms: <b class="text-[#eaf3f0]">${totalGeral}</b>`
+            reincidentes_seta.innerHTML = setaVariacao(totalGeral, anteriorGeral, false)
+            reincidentes_anterior.innerHTML = `${MES_ANTERIOR}: ${textoReincidentes(anteriorGeral)} (todas as farms)`
+            colorirMeta("texto_meta_reincidentes", "ic_meta_reincidentes", totalGeral <= anteriorGeral)
+
+            if (dados.dia_horario) {
+                horario_valor.innerHTML = `${dados.dia_horario.dia} · ${dados.dia_horario.hora}`
+                horario_detalhe.innerHTML = `${dados.dia_horario.total} alertas nessa janela (30d)`
+                pintarKpi("kpi_horario", "horario_valor", AMARELO)
+            } else {
+                horario_valor.innerHTML = "--"
+                horario_detalhe.innerHTML = "Sem alertas nos últimos 30 dias"
+                pintarKpi("kpi_horario", "horario_valor", VERDE)
+            }
+
+            // resolvidos do MÊS atual x mês passado -YasminEloitaNascimento
+            document.getElementById("resolvidos_mes").textContent = MES_ATUAL
+            let r = dados.alertas_resolvidos
+            let ant = r.anterior || { total: 0, percentual: 0 }
+
+            if (r.total == 0) {
+                resolvidos_valor.innerHTML = "--"
+                resolvidos_detalhe.innerHTML = `Sem alertas em ${MES_ATUAL}`
+                pintarKpi("kpi_resolvidos", "resolvidos_valor", VERDE)
+                colorirMeta("texto_meta_resolvidos", "ic_meta_resolvidos", true)
+            } else {
+                resolvidos_valor.innerHTML = r.percentual + "%"
+                resolvidos_detalhe.innerHTML = `${r.resolvidos} de ${r.total} alertas resolvidos`
+                pintarKpi("kpi_resolvidos", "resolvidos_valor", corPorIdeal(r.percentual, IDEAL_RESOLVIDOS))
+                colorirMeta("texto_meta_resolvidos", "ic_meta_resolvidos", r.percentual >= IDEAL_RESOLVIDOS)
+            }
+
+            if (ant.total == 0) {
+                resolvidos_anterior.innerHTML = `${MES_ANTERIOR}: sem alertas`
+                resolvidos_seta.innerHTML = ""
+            } else {
+                resolvidos_anterior.innerHTML = `${MES_ANTERIOR}: ${ant.percentual}% (${ant.resolvidos} de ${ant.total})`
+                resolvidos_seta.innerHTML = r.total == 0 ? "" : setaVariacao(r.percentual, ant.percentual, true)
+            }
+        })
+    }
+
+
+    function carregarUptime() {
+        fetch(`/dashboard-geral/uptime/${idEmpresa}`).then(r => r.json()).then(dados => {
+            if (dados.erro) {
+                uptime_valor.innerHTML = "--"
+                uptime_detalhe.innerHTML = "Sem dados do ETL"
+                pintarKpi("kpi_uptime", "uptime_valor", CINZA)
+                colorirMeta("texto_meta_uptime", "ic_meta_uptime", false)
+                return
+            }
+            uptime_valor.innerHTML = String(dados.percentual).replace(".", ",") + "%"
+            uptime_detalhe.innerHTML = `${dados.online} de ${dados.total} máquinas online`
+            pintarKpi("kpi_uptime", "uptime_valor", corPorIdeal(dados.percentual, IDEAL_UPTIME))
+            colorirMeta("texto_meta_uptime", "ic_meta_uptime", dados.percentual >= IDEAL_UPTIME)
+        })
+    }
+
+  //mapa de saude -YasminELoitaNascimento
+    const COR_RIG = {
+        critico: "bg-[#FF1E3C] text-white",
+        atencao: "bg-[#FFB001] text-[#2b1c00]",
+        offline: "bg-[#6d6f6e] text-white",
+        normal: "bg-[#00E6A6] text-[#04261d]",
+        sem_dados: "bg-[#00E6A6] text-[#04261d]"
+    }
+
+    function carregarMapa() {
+        fetch(`/dashboard-geral/mapa-saude/${idEmpresa}`).then(r => r.json()).then(resposta => {
+            let caixa = document.getElementById("mapa_saude")
+            let lista = resposta.farms
+
+            document.getElementById("ultima_coleta").innerHTML = resposta.gerado_em
+                ? '<i class="fa-regular fa-clock mr-1"></i>Última coleta: ' + new Date(resposta.gerado_em).toLocaleTimeString("pt-BR")
+                : "Sem dados do ETL"
+
+            if (!Array.isArray(lista) || lista.length == 0) {
+                caixa.innerHTML = '<p class="text-xs text-[#8ea79f]">Sem dados do ETL.</p>'
+                return
+            }
+
+            caixa.innerHTML = ""
+            for (let i = 0; i < lista.length; i++) {
+                let f = lista[i]
+
+                let badge = f.alertas_abertos > 0
+                    ? `<span class="whitespace-nowrap rounded-md border border-[#FF1E3C]/30 bg-[#FF1E3C]/15 px-2.5 py-1 font-space-mono text-[10px] text-[#ef363b]">${f.alertas_abertos} ${f.alertas_abertos == 1 ? "alerta aberto" : "alertas abertos"}</span>`
+                    : `<span class="whitespace-nowrap rounded-md border border-[#00E6A6]/30 bg-[#00E6A6]/10 px-2.5 py-1 font-space-mono text-[10px] text-[#00E6A6]">Sem alertas abertos</span>`
+
+                let sessoes = ""
+                for (let j = 0; j < f.sessoes.length; j++) {
+                    let s = f.sessoes[j]
+                    let rigs = ""
+                    for (let k = 0; k < s.rigs.length; k++) {
+                        let rig = s.rigs[k]
+                        rigs += `<button type="button" onclick="abrirRig(${rig.id}, ${s.id}, ${f.id})" data-rig="${rig.id}" class="h-8 w-9 shrink-0 cursor-pointer rounded-md font-space-mono text-[11px] font-bold hover:brightness-125 ${COR_RIG[rig.status] || COR_RIG.normal}">${String(rig.id).padStart(2, "0")}</button>`
+                    }
+                    sessoes += `
+                    <div class="mt-3.5">
+                        <p class="mb-2 font-space-mono text-[11px] text-[#8ea79f]">${esc(s.nome)}</p>
+                        <div class="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-[#207F70] scrollbar-track-transparent">${rigs}</div>
+                    </div>`
+                }
+
+                caixa.innerHTML += `
+                <article data-farm="${esc(f.nome).toLowerCase()}" class="shrink-0 rounded-xl border border-[#207F70]/50 bg-[#102a21] p-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="truncate text-sm font-semibold">${esc(f.nome)}</h3>
+                        ${badge}
+                    </div>
+                    ${sessoes}
+                </article>`
+            }
+        })
+    }
+
+    function mudarJanela(nova) {
+        janela = nova
+        document.getElementById("j_24h").className = nova == "24h" ? BTN_ATIVO : BTN_INATIVO
+        document.getElementById("j_7d").className = nova == "7d" ? BTN_ATIVO : BTN_INATIVO
+        document.getElementById("j_30d").className = nova == "30d" ? BTN_ATIVO : BTN_INATIVO
+        carregarGrafico()
+    }
+
+    function carregarGrafico() {
+        let idFarm = document.getElementById("filtro-farm").value
+
+        fetch(`/dashboard-geral/alertas-por-farm/${idEmpresa}?janela=${janela}&agrupar=${agrupar}&farm=${idFarm}`)
+            .then(r => r.json()).then(dados => {
+
+                let caixa = document.getElementById("grafico_barras")
+                let eixo = document.getElementById("grafico_eixo")
+                caixa.innerHTML = ""
+                eixo.innerHTML = ""
+
+                if (!dados.barras || dados.barras.length == 0) {
+                    caixa.innerHTML = '<p class="py-6 text-center text-xs text-[#00E6A6]">Nenhum alerta neste período.</p>'
+                    document.getElementById("grafico_resumo").innerHTML = `Últimos ${janela} · 0 alertas`
+                    return
+                }
+
+                
+                let maior = Math.max(...dados.barras.map(b => b.total), 1)
+                let escala = Math.ceil(maior / 4) * 4
+
+                
+                let altura = agrupar == "farm" ? "h-12 lg:h-16" : "h-9"
+
+                for (let i = 0; i < dados.barras.length; i++) {
+                    let b = dados.barras[i]
+                    let largura = (b.total / escala) * 100
+
+                    let fatias = ""
+                    if (b.criticos > 0) fatias += `<i class="min-w-[3px] bg-[#ff1e3c]" style="flex:${b.criticos} 1 0"></i>`
+                    if (b.atencoes > 0) fatias += `<i class="min-w-[3px] last:rounded-r bg-[#ffb001]" style="flex:${b.atencoes} 1 0"></i>`
+
+                    caixa.innerHTML += `
+                    <button type="button" onclick="clicarBarra(${b.id_farm})" class="grid ${altura} w-full cursor-pointer grid-cols-[84px_minmax(0,1fr)_44px] sm:grid-cols-[128px_minmax(0,1fr)_124px] gap-x-2.5 rounded-lg text-left hover:bg-[#00E6A6]/5">
+                        <span class="self-center truncate pl-1.5 text-xs">${esc(b.nome)}</span>
+                        <span class="relative h-full border-r border-[#17362d] bg-[linear-gradient(to_right,#17362d_1px,transparent_1px)] bg-size-[25%_100%]">
+                            <span class="absolute inset-y-[18%] left-0 flex gap-0.5" style="width:${largura}%">${fatias}</span>
+                        </span>
+                        <span class="flex flex-col items-end self-center pr-1.5 font-space-mono text-xs leading-tight">
+                            <span><b>${b.total}</b><span class="hidden text-[#8ea79f] sm:inline"> alertas</span></span>
+                            <span class="text-[10px] text-[#FF1E3C]">${b.criticos} crít.</span>
+                        </span>
+                    </button>`
+                }
+
+            
+                let posicoes = ["left-0", "left-1/4 -ml-1.5", "left-1/2 -ml-1.5", "left-3/4 -ml-1.5", "right-0"]
+                for (let i = 0; i < 5; i++) {
+                    eixo.innerHTML += `<span class="absolute ${posicoes[i]}">${Math.round((escala / 4) * i)}</span>`
+                }
+
+                document.getElementById("grafico_resumo").innerHTML = `Últimos ${janela} · ${dados.total_alertas} alertas · ${dados.total_criticos} críticos`
+            })
+    }
+
+    
+    function clicarBarra(idDaBarra) {
+    let idFarm = ""
+
+    if (agrupar == "farm" && idDaBarra != null) {
+        idFarm = idDaBarra
+    } else {
+        idFarm = document.getElementById("filtro-farm").value
+    }
+
+    if (idFarm == "") {
+        document.getElementById("grafico_dica").innerHTML = "Escolha uma farm no filtro para ver os alertas dessa barra."
+        return
+    }
+    abrirModal(idFarm)
+}
+    
+    const ICONE_CRITICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>'
+    const ICONE_ATENCAO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>'
+    const ICONE_LINK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>'
+
+    function tempoAtras(data) {
+        let horas = Math.floor((Date.now() - new Date(data).getTime()) / 3600000)
+        return horas < 1 ? "há menos de 1 h" : `há ${horas} h`
+    }
+
+    function abrirModal(idFarm) {
+        fetch(`/dashboard-geral/alertas/${idEmpresa}/${idFarm}?janela=${janela}`).then(r => r.json()).then(dados => {
+
+            modal_titulo.innerHTML = esc(dados.farm || "Farm")
+            modal_subtitulo.innerHTML = `Últimos ${janela} · ${dados.total} alertas · ${dados.criticos} críticos`
+
+            let lista = document.getElementById("modal_lista")
+            lista.innerHTML = ""
+
+            if (dados.alertas.length == 0) {
+                lista.innerHTML = '<p class="py-4 text-center text-xs text-[#00E6A6]">Nenhum alerta neste período.</p>'
+            }
+
+            for (let i = 0; i < dados.alertas.length; i++) {
+                let a = dados.alertas[i]
+                let critico = a.severidade == "critico"
+                let resolvido = a.status == "resolvido"
+
+                let quando = new Date(a.detectado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+
+                // o modal só lista o alerta principal; os reincidentes aparecem como contador embaixo -YasminEloitaNascimento
+                let reincidentes = a.reincidentes > 0
+                    ? `<span class="mt-0.5 text-[11px] font-semibold text-[#ff6b7d]">+ ${textoReincidentes(a.reincidentes)}</span>`
+                    : ""
+
+                let chip = a.chave_jira
+                    ? `<span class="inline-flex items-center gap-1.5 rounded-md border border-[#00E6A6]/35 px-2.5 py-1.5 font-space-mono text-xs font-bold text-[#00E6A6]">${esc(a.chave_jira)}${ICONE_LINK}</span>`
+                    : `<span class="rounded-md border border-white/20 px-2.5 py-1.5 font-space-mono text-xs text-[#8ea79f]">Sem chamado</span>`
+
+                // se tem link vira <a>, se nao, vira <div> -YasminEloitaNascimento
+                let abre = a.link_jira
+                    ? `<a href="${esc(a.link_jira)}" target="_blank" rel="noopener noreferrer"`
+                    : `<div`
+                let fecha = a.link_jira ? "</a>" : "</div>"
+
+                lista.innerHTML += `
+                ${abre} class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-xl border px-3.5 py-3 hover:brightness-125 ${critico ? "border-[#FF1E3C]/30 bg-[#FF1E3C]/8" : "border-[#FFB001]/25 bg-[#FFB001]/6"}">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl ${critico ? "bg-[#FF1E3C]/15 text-[#ff4d63]" : "bg-[#FFB001]/15 text-[#FFB001]"}">${critico ? ICONE_CRITICO : ICONE_ATENCAO}</span>
+                    <span class="flex min-w-0 flex-1 basis-56 flex-col">
+                        <span class="font-space-mono text-[13px] font-bold">Rig ${String(a.maquina).padStart(2, "0")} · ${esc(a.componente)}</span>
+                        <span class="text-[13px]">${esc(a.descricao)}</span>
+                        <span class="mt-0.5 text-[11px] text-[#8ea79f]">${esc(a.farm)} / ${esc(a.sessao)} · ${quando} · ${tempoAtras(a.detectado_em)}</span>
+                        ${reincidentes}
+                    </span>
+                    <span class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-md px-2.5 py-1 text-[11px] font-semibold ${critico ? "bg-[#FF1E3C]/15 text-[#ff6b7d]" : "bg-[#FFB001]/15 text-[#FFB001]"}">${critico ? "Crítico" : "Atenção"}</span>
+                        <span class="rounded-md px-2.5 py-1 text-[11px] font-semibold ${resolvido ? "bg-[#00E6A6]/10 text-[#00E6A6]" : "bg-white/10 text-white"}">${resolvido ? "Resolvido" : "Aberto"}</span>
+                        ${chip}
+                    </span>
+                ${fecha}`
+            }
+
+            document.getElementById("modal-alertas").showModal()
+        })
+    }
+
+    // modal do card de reincidentes: máquina, farm, sessão e componente (mês atual) -YasminEloitaNascimento
+    const ICONE_REPETIR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>'
+
+    function abrirReincidentes() {
+        fetch(`/dashboard-geral/reincidentes/${idEmpresa}`).then(r => r.json()).then(dados => {
+            let itens = dados.itens || []
+            let maquinas = new Set(itens.map(i => i.maquina)).size
+
+            document.getElementById("reinc_titulo").innerHTML = `Reincidentes · ${MES_ATUAL}`
+            document.getElementById("reinc_subtitulo").innerHTML = itens.length == 0
+                ? "Nenhuma máquina reincidente neste mês"
+                : `Todas as farms · ${textoReincidentes(dados.total)} em ${maquinas} ${maquinas == 1 ? "máquina" : "máquinas"} · mais críticas primeiro`
+
+            let lista = document.getElementById("reinc_lista")
+            lista.innerHTML = ""
+
+            if (itens.length == 0) {
+                lista.innerHTML = `<p class="py-4 text-center text-xs text-[#00E6A6]">Nenhum reincidente em ${MES_ATUAL}.</p>`
+            }
+
+            for (let i = 0; i < itens.length; i++) {
+                let m = itens[i]
+                let critico = Number(m.criticos) > 0
+                let ultimo = new Date(m.ultimo_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+
+                lista.innerHTML += `
+                <div class="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-xl border px-3.5 py-3 ${critico ? "border-[#FF1E3C]/30 bg-[#FF1E3C]/8" : "border-[#FFB001]/25 bg-[#FFB001]/6"}">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl ${critico ? "bg-[#FF1E3C]/15 text-[#ff4d63]" : "bg-[#FFB001]/15 text-[#FFB001]"}">${ICONE_REPETIR}</span>
+                    <span class="flex min-w-0 flex-1 basis-56 flex-col">
+                        <span class="font-space-mono text-[13px] font-bold">Rig ${String(m.maquina).padStart(2, "0")} · ${esc(m.componente)}</span>
+                        <span class="text-[13px]">${esc(m.farm)} / ${esc(m.sessao)}</span>
+                        <span class="mt-0.5 text-[11px] text-[#8ea79f]">Último reincidente: ${ultimo}${critico ? ` · ${Number(m.criticos)} ${Number(m.criticos) == 1 ? "crítico" : "críticos"}` : ""}</span>
+                    </span>
+                    <span class="flex flex-wrap items-center gap-2">
+                        <span class="rounded-md px-2.5 py-1 text-[11px] font-semibold ${critico ? "bg-[#FF1E3C]/15 text-[#ff6b7d]" : "bg-[#FFB001]/15 text-[#FFB001]"}">${critico ? "Crítico" : "Atenção"}</span>
+                        <span class="rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-semibold">${textoReincidentes(Number(m.total))}</span>
+                    </span>
+                </div>`
+            }
+
+            document.getElementById("modal-reincidentes").showModal()
+        })
+    }
+
+    function dataIso(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+    }
+
+    function mensagemRelatorio(texto) {
+        document.getElementById("rel_msg").textContent = texto
+    }
+
+    function gerarRelatorio() {
+        let inicio = document.getElementById("rel_inicio").value
+        let fim = document.getElementById("rel_fim").value
+        let incluir = document.getElementById("rel_reincidentes").checked
+        let botao = document.getElementById("rel_botao")
+        let textoBotao = document.getElementById("rel_botao_texto")
+
+        mensagemRelatorio("")
+        if (!inicio || !fim) {
+            mensagemRelatorio("Escolha a data inicial e a final.")
+            return
+        }
+        if (fim < inicio) {
+            mensagemRelatorio("A data final não pode ser antes da inicial.")
+            return
+        }
+
+        botao.disabled = true
+        textoBotao.textContent = "Gerando..."
+
+        fetch(`${URL_RELATORIO}?empresa=${idEmpresa}&inicio=${inicio}&fim=${fim}&farm=${document.getElementById("rel_farm").value}&componente=${document.getElementById("rel_componente").value}&reincidentes=${incluir}`)
+            .then(r => {
+                if (!r.ok) return r.text().then(t => { throw new Error(t || "Erro ao gerar o relatório.") })
+                return r.blob()
+            })
+            .then(pdf => {
+                let link = document.createElement("a")
+                link.href = URL.createObjectURL(pdf)
+                link.download = `relatorio-alertas_${inicio}_a_${fim}.pdf`
+                link.click()
+                URL.revokeObjectURL(link.href)
+            })
+            .catch(e => {
+                // TypeError = não conseguiu nem falar com o servidor
+                mensagemRelatorio(e instanceof TypeError ? "Não foi possível conectar ao servidor de relatórios." : e.message)
+            })
+            .finally(() => {
+                botao.disabled = false
+                textoBotao.textContent = "Exportar PDF"
+            })
+    }
+
+    // padrão: do dia 1 do mês até hoje
+    let hojeData = new Date()
+    document.getElementById("rel_inicio").value = dataIso(new Date(hojeData.getFullYear(), hojeData.getMonth(), 1))
+    document.getElementById("rel_fim").value = dataIso(hojeData)
+    document.getElementById("rel_inicio").max = dataIso(hojeData)
+    document.getElementById("rel_fim").max = dataIso(hojeData)
+
+    // lista as farms no filtro do grafico  -YasminEloitaNascimento
+    function carregarFarms() {
+        fetch(`/farms/list/${idEmpresa}`).then(r => r.json()).then(lista => {
+            farms = lista
+            let select = document.getElementById("filtro-farm")
+            let selectRelatorio = document.getElementById("rel_farm")
+            for (let i = 0; i < lista.length; i++) {
+                select.innerHTML += `<option value="${lista[i].id}">${esc(lista[i].nome)}</option>`
+                selectRelatorio.innerHTML += `<option value="${lista[i].id}">${esc(lista[i].nome)}</option>`
+            }
+        })
+    }
+
+    // componentes (CPU, RAM...) para o filtro do relatório -YasminEloitaNascimento
+    function carregarComponentes() {
+        fetch("/dashboard-geral/componentes").then(r => r.json()).then(lista => {
+            let select = document.getElementById("rel_componente")
+            for (let i = 0; i < lista.length; i++) {
+                select.innerHTML += `<option value="${lista[i].id}">${esc(lista[i].nome)}</option>`
+            }
+        })
+    }
+
+    function atualizar() {
+        carregarKpis()
+        carregarUptime()
+        carregarMapa()
+        carregarGrafico()
+    }
+
+    // nome da empresa no cabecalho -YasminEloitaNascimento
+    fetch(`/empresas/buscar/${idEmpresa}`).then(r => r.json()).then(e => {
+        nome_empresa.innerHTML = esc(e[0].nome_fantasia)
+    })
+
+    carregarFarms()
+    carregarComponentes()
+    atualizar()
+
+    // atualiza a cada 60s so se a aba estiver aberta -YasminEloitaNascimento
+    setInterval(() => {
+        if (document.visibilityState === "visible") atualizar()
+    }, 60000)
+
+    // ---------- navbar ----------
+    function abrirFarms(){
+        let pid = document.getElementById("lista_farms")
+        pid.innerHTML = ""
+        fetch(`/farms/list/${idEmpresa}`).then(resposta =>
+        resposta.json()).then(farms => {
+                for (let i = 0; i < farms.length; i++){
+                    pid.innerHTML += `
+                        <div>
+                            <p onclick="abrirSessoes(${farms[i].id})" class="cursor-pointer py-1 hover:text-[#00E6A6]">${farms[i].nome}</p>
+                            <div id="sessoes_${farms[i].id}" class="ml-4"></div>
+                        </div>`
+                }
+            })
+    }
+
+    function abrirSessoes(idFarm){
+        let pid = document.getElementById("sessoes_" + idFarm)
+        pid.innerHTML = ""
+        fetch(`/sessoes/listar/${idFarm}`).then(resposta =>
+        resposta.json()).then(sessoes => {
+                for (let i = 0; i < sessoes.length; i++){
+                    pid.innerHTML += `
+                        <div>
+                            <p onclick="abrirRigs(${sessoes[i].id} , ${idFarm})" class="cursor-pointer py-1 hover:text-[#00E6A6]">${sessoes[i].nome}</p>
+                            <div id="rigs_${sessoes[i].id}" class="ml-4"></div>
+                        </div>`
+                }
+            })
+    }
+
+    function abrirRigs(idSessao , idFarm){
+        let pid = document.getElementById("rigs_" + idSessao)
+        pid.innerHTML = ""
+        fetch(`/dispositivos/listar/${idSessao}`).then(resposta =>
+        resposta.json()).then(dados => {
+                for (let i = 0; i < dados.length; i++){
+                    pid.innerHTML += `<p onclick="abrirRig(${dados[i].id}, ${idSessao} , ${idFarm})" class="cursor-pointer py-1 hover:text-[#00E6A6]">Rig-${dados[i].id}</p>`
+                }
+            })
+    }
+
+    function abrirRig(idrig, idsessao , idFarm){
+        window.location.href = `../dash-analista/maquinas.html?id=${idrig}&farm=${idFarm}&sessao=${idsessao}`
+    }
+
+    fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`).then(r => r.json())
+    .then(dados => {
+        if (dados.foto) foto_usuario.src = dados.foto + "?v=" + Date.now();
+    })
+
+    function enviarFoto(input) {
+        let arquivo = input.files[0];
+        if (!arquivo) return;
+
+        if (arquivo.size > 2 * 1024 * 1024) {
+            alert("A imagem deve ter até 2MB.");
+            return;
+        }
+
+        let leitor = new FileReader();
+
+         leitor.onload = function () {
+            fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ imagem: leitor.result })
+            })
+                .then(r => {
+                    if (!r.ok) throw new Error();
+                    location.reload();
+                }).catch(() => alert("Não foi possível salvar a foto."));
+        };
+
+        leitor.readAsDataURL(arquivo);
+    }
+    </script>
+
+</body>
+
+</html>

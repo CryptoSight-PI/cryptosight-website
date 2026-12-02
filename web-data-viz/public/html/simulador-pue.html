@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de PUE</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.twind.style" crossorigin></script>
+
+    <style>
+        :root {
+            --card: #0d1f18;
+            --card-interno: #102a21;
+            --caixa: #0b1a14;
+            --borda: rgba(32, 127, 112, 0.5);
+            --verde: #00E6A6;
+            --verde-botao: #00644f;
+            --amarelo: #FFB001;
+            --vermelho: #FF1E3C;
+            --texto: #eaf3f0;
+            --texto-fraco: #8ea79f;
+            --fonte: 'Space Mono', 'Courier New', monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: var(--fonte);
+            background: linear-gradient(135deg, #0d1412 0%, #09483f 50%, #0d1412 100%);
+            background-attachment: fixed;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 24px 28px;
+        }
+
+        @font-face {
+            font-family: 'inter';
+            src: url('../assets/fonts/Inter-VariableFont_opsz,wght.ttf');
+        }
+
+        @font-face {
+            font-family: 'oi';
+            src: url('../assets/fonts/Manrope-VariableFont_wght.ttf');
+        }
+
+        .f-inter { font-family: 'inter', Arial, sans-serif; }
+        .f-oi { font-family: 'oi', Arial, sans-serif; }
+
+        .monitoramento-titulo {
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--texto);
+            margin: 0 0 16px;
+        }
+
+        .simulador-titulo {
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--texto);
+            margin: 20px 0 16px;
+        }
+
+        .kpis-principais {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-principal {
+            min-width: 0;
+            padding: 14px 20px 16px;
+            background: var(--card);
+            border: 1px solid var(--borda);
+            border-top: 3px solid var(--verde);
+            border-radius: 1rem;
+        }
+
+        .kpi-critico {
+            border-top-color: var(--vermelho);
+        }
+
+        .kpi-principal p {
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--texto);
+            margin: 0 0 8px;
+        }
+
+        .kpi-principal h2 {
+            font-family: var(--fonte);
+            font-size: 26px;
+            font-weight: bold;
+            line-height: 1.2;
+            color: var(--verde);
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .kpi-critico h2 {
+            color: var(--vermelho);
+        }
+
+        .kpi-principal small {
+            display: block;
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 12px;
+            color: var(--texto-fraco);
+            margin-top: 6px;
+        }
+
+        .painel {
+            background: var(--card);
+            border: 1px solid var(--borda);
+            border-radius: 1rem;
+        }
+
+        .painel-interno {
+            background: var(--card-interno);
+            border: 1px solid var(--borda);
+            border-radius: 0.75rem;
+        }
+
+        .tabela-ranking {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 12px;
+            color: var(--texto);
+        }
+
+        .tabela-ranking th {
+            color: var(--verde);
+            text-align: left;
+            padding: 7px 4px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .tabela-ranking td {
+            padding: 8px 4px;
+            border-bottom: 1px solid rgba(32, 127, 112, 0.25);
+        }
+
+        .tabela-ranking tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pue-critico { color: var(--vermelho); }
+        .pue-atencao { color: var(--amarelo); }
+        .pue-ideal { color: var(--verde); }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--borda);
+            border-radius: 1rem;
+            padding: 20px;
+        }
+
+        .card h2 {
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 16px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .coluna-esquerda {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .campos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 12px;
+            color: var(--texto-fraco);
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 16px;
+            background: var(--caixa);
+            border: 1px solid var(--borda);
+            border-radius: 0.75rem;
+            color: var(--texto);
+            font-family: var(--fonte);
+            font-size: 14px;
+        }
+
+        input::placeholder { color: var(--texto-fraco); }
+        input:focus { outline: 1px solid var(--verde); }
+
+        button {
+            width: 100%;
+            margin-top: 16px;
+            padding: 10px 16px;
+            background: var(--verde-botao);
+            border: 1px solid var(--borda);
+            border-radius: 0.75rem;
+            color: var(--verde);
+            font-family: var(--fonte);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button:hover { filter: brightness(1.25); }
+
+        .consumo { min-height: 120px; }
+
+        .area-grafico {
+            position: relative;
+            height: 240px;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .caixa {
+            background: var(--caixa);
+            border: 1px solid var(--borda);
+            border-radius: 0.75rem;
+            padding: 14px;
+        }
+
+        .caixa span {
+            font-family: 'inter', Arial, sans-serif;
+            font-size: 12px;
+            color: var(--texto-fraco);
+        }
+
+        .caixa div {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .destaque { color: var(--verde); }
+
+        @media (max-width: 800px) {
+            .kpis-principais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 500px) {
+            main { padding: 16px; }
+            .monitoramento-titulo { font-size: 23px; }
+            .kpis-principais { gap: 8px; }
+            .kpi-principal { padding: 12px; }
+            .kpi-principal h2 { font-size: 18px; }
+            .campos { grid-template-columns: 1fr; }
+            .kpis { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+         <!-- TÍTULO DO MONITORAMENTO -->
+        <h1 class="monitoramento-titulo">
+            Monitoramento de PUE
+        </h1>
+
+        <!-- KPIs PRINCIPAIS -->
+        <div class="kpis-principais">
+
+            <!-- CUSTO MENSAL ATUAL -->
+            <div class="kpi-principal">
+                <p>Custo mensal atual</p>
+                <h2 id="kpiCustoAtual">-</h2>
+                <small>Estimativa de gasto energético</small>
+            </div>
+
+            <!-- RIGS CRÍTICAS -->
+            <div class="kpi-principal kpi-critico">
+                <p>Rigs com PUE crítico</p>
+                <h2 id="kpiRigsCriticas">-</h2>
+                <small>Máquinas que precisam de atenção</small>
+            </div>
+
+            <!-- CUSTO DAS RIGS CRÍTICAS -->
+            <div class="kpi-principal">
+                <p>Custo das rigs críticas</p>
+                <h2 id="kpiCustoCriticas">-</h2>
+                <small>Estimativa mensal das máquinas</small>
+            </div>
+
+            <!-- CUSTO MÉDIO POR RIG -->
+            <div class="kpi-principal">
+                <p>Custo médio por rig</p>
+                <h2 id="kpiCustoMedio">-</h2>
+                <small>Gasto médio por máquina</small>
+            </div>
+
+        </div>
+
+    <!-- MONITORAMENTO DE PUE -->
+    <div class="painel grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1fr_1.8fr_1.8fr_1.4fr] gap-3 p-5">
+
+        <!-- PUE GERAL -->
+        <div class="painel-interno min-w-0 min-h-[160px] p-3">
+            <p class="font-bold text-[#00E6A6] f-inter">PUE atual</p>
+
+            <h1 id="pue_Atual" class="text-4xl font-bold text-[#eaf3f0]">-</h1>
+
+            <h5 id="meta_pue" class="mt-1 text-sm font-bold text-[#eaf3f0]">
+                Meta: 1.20
+            </h5>
+
+            <h5 id="dif_meta" class="mt-1 text-sm font-bold text-[#eaf3f0]"></h5>
+        </div>
+
+        <!-- ESTATÍSTICAS -->
+        <div class="painel-interno min-w-0 min-h-[160px] p-3">
+            <p class="text-[13px] text-[#8ea79f] f-inter">Total de rigs</p>
+
+            <h1 id="totalMaquinas" class="mt-1 mb-2 text-3xl font-bold text-[#eaf3f0]">-</h1>
+
+            <div class="grid grid-cols-[8px_1fr_auto] items-center gap-2 text-sm text-[#eaf3f0] f-inter">
+                <span class="w-[7px] h-[7px] rounded-full bg-[#FF1E3C]"></span>
+                <span>Níveis críticos</span>
+                <b id="res_critico" class="text-[#eaf3f0]">-</b>
+            </div>
+
+            <div class="my-1.5 border-b border-[#207F70]"></div>
+
+            <div class="grid grid-cols-[8px_1fr_auto] items-center gap-2 text-sm text-[#eaf3f0] f-inter">
+                <span class="w-[7px] h-[7px] rounded-full bg-[#FFB001]"></span>
+                <span>Atenção</span>
+                <b id="res_atencao" class="text-[#eaf3f0]">-</b>
+            </div>
+
+            <div class="my-1.5 border-b border-[#207F70]"></div>
+
+            <div class="grid grid-cols-[8px_1fr_auto] items-center gap-2 text-sm text-[#eaf3f0] f-inter">
+                <span class="w-[7px] h-[7px] rounded-full bg-[#00E6A6]"></span>
+                <span>Dentro do ideal</span>
+                <b id="res_normal" class="text-[#eaf3f0]">-</b>
+            </div>
+        </div>
+
+        <!-- GRÁFICO DE CLASSIFICAÇÃO -->
+        <div class="painel-interno min-w-0 min-h-[160px] p-3">
+            <p class="font-bold text-[#00E6A6] f-inter">PUE atual</p>
+
+            <div class="relative h-[120px]">
+                <canvas id="graficoPueMaquinas"></canvas>
+            </div>
+        </div>
+
+        <!-- RANKING DE RIGS -->
+        <div class="painel-interno min-w-0 min-h-[160px] p-3">
+            <p class="mb-3 text-[13px] font-bold text-[#FF1E3C] f-inter">
+                Rigs com o PUE mais crítico
+            </p>
+
+            <div class="overflow-y-auto max-h-[180px]">
+                <table class="tabela-ranking">
+                    <thead>
+                        <tr>
+                            <th>Pos.</th>
+                            <th>Rig</th>
+                            <th>Farm</th>
+                            <th>PUE</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="rankingRigs">
+                        <tr>
+                            <td colspan="4">Carregando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+
+    </div>
+    
+    
+    <p class="desc"></p>
+    <h1 class="simulador-titulo">
+           Simulador de PUE
+     </h1>
+
+    <div class="layout">
+
+        <!-- COLUNA ESQUERDA -->
+        <div class="coluna-esquerda">
+
+            <!-- SIMULADOR -->
+            <section class="card">
+                <h2>Parâmetros da simulação</h2>
+
+                <div class="campos">
+                    <div>
+                        <label for="carga_ti_usuario">Carga de TI (kW)</label>
+                        <input type="text" id="carga_ti_usuario" placeholder="100">
+                    </div>
+
+                    <div>
+                        <label for="HorasMes">Horas no mês (h)</label>
+                        <input type="text" id="HorasMes" placeholder="720">
+                    </div>
+
+                    <div>
+                        <label for="tarifa">Tarifa (R$/kWh)</label>
+                        <input type="text" id="tarifa" placeholder="0.85">
+                    </div>
+
+                    <div>
+                        <label for="pueDesejado">PUE desejado</label>
+                        <input type="text" id="pueDesejado" placeholder="1.20">
+                    </div>
+                </div>
+
+                <button onclick="Simular()">Simular cenário</button>
+            </section>
+
+            <!-- META -->
+            <section class="card consumo">
+                <h2>Estabelecer Meta</h2>
+
+                <div>
+                    <label for="labubu">PUE ideal:</label>
+                    <input type="text" id="labubu" placeholder="1.20">
+                </div>
+
+                <button onclick="setarMeta()">Estabelecer Meta</button>
+            </section>
+
+        </div>
+
+        <!-- COLUNA DIREITA -->
+        <section class="card">
+            <h2>Comparativo de custo mensal</h2>
+
+            <div class="kpis">
+                <div class="caixa">
+                    <span>PUE simulado</span>
+                    <div class="destaque" id="texto_custoEnergetico">-</div>
+                </div>
+
+                <div class="caixa">
+                    <span>Custo mensal atual</span>
+                    <div id="texto_custoAtual">-</div>
+                </div>
+
+                <div class="caixa">
+                    <span>Custo projetado</span>
+                    <div id="texto_custoProjetado">-</div>
+                </div>
+
+                <div class="caixa">
+                    <span>Economia mensal</span>
+                    <div class="destaque" id="texto_economia">-</div>
+                </div>
+            </div>
+
+            <div class="area-grafico">
+                <canvas id="grafico"></canvas>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<script>
+Chart.defaults.font.family = "'Space Mono', 'Courier New', monospace";
+
+// ID DA EMPRESA
+
+const idEmpresa = Number(sessionStorage.getItem("ID_EMPRESA"));
+
+// DADOS DAS MÁQUINAS
+let maquinas = [];
+let nomesMaquinas = [];
+
+// CONTADORES
+let qtdMaquinasNormais = 0;
+let qtdMaquinasAtencao = 0;
+let qtdMaquinasCritica = 0;
+
+// GRÁFICOS
+let graficoPue = null;
+let graficoCusto = null;
+
+// DADOS GERAIS
+let pueGeralAtual = 0;
+
+// META SALVA POR EMPRESA
+const chaveMeta = "metaPue_" + idEmpresa;
+const metaSalva = localStorage.getItem(chaveMeta);
+
+let metaPue = metaSalva === null ? 1.20 : Number(metaSalva);
+
+
+// CONVERTER VALORES DIGITADOS
+function lerNumero(valor) {
+
+    if (valor.trim() === "") {
+        return null;
+    }
+
+    const numero = Number(valor.replace(",", "."));
+
+    if (!Number.isFinite(numero)) {
+        return null;
+    }
+
+    return numero;
+}
+
+
+// 1. CARREGAR DASHBOARD
+async function carregarDashboard() {
+
+    if (!idEmpresa || idEmpresa <= 0) {
+        console.log("ID da empresa não encontrado.");
+        return;
+    }
+
+    try {
+
+        const respostaMaquinas = await fetch(
+            `/api-java/energia?idEmpresa=${idEmpresa}`
+        );
+
+        if (!respostaMaquinas.ok) {
+            throw new Error("Erro ao buscar máquinas.");
+        }
+
+        maquinas = await respostaMaquinas.json();
+
+        const respostaPue = await fetch(
+            `/api-java/energia/pue-geral?idEmpresa=${idEmpresa}`
+        );
+
+        if (!respostaPue.ok) {
+            throw new Error("Erro ao buscar PUE geral.");
+        }
+
+        pueGeralAtual = Number(await respostaPue.json());
+
+        contarMaquinas();
+
+        const energiaTotal = somaEnergia(maquinas);
+
+        mostrarPueGeral(pueGeralAtual);
+
+        classificarMaquinas();
+
+        mostrarPueMaquina();
+
+        atualizarKpisPrincipais();
+
+        desenharGraficoPue();
+
+        // Busca os nomes das farms e monta o ranking
+        await carregarRankingRigs();
+
+        console.log("Máquinas:", maquinas);
+        console.log("Energia total de TI:", energiaTotal);
+        console.log("PUE geral:", pueGeralAtual);
+
+    } catch (erro) {
+
+        console.log("Erro ao carregar dashboard:", erro);
+    }
+}
+
+
+// 2. CONTAR MÁQUINAS
+function contarMaquinas() {
+
+    document.getElementById("totalMaquinas").textContent =
+        maquinas.length;
+}
+
+
+// 3. SOMAR ENERGIA
+function somaEnergia(dados) {
+
+    let soma = 0;
+
+    for (let i = 0; i < dados.length; i++) {
+        soma += Number(dados[i].somaEnergia);
+    }
+
+    return soma;
+}
+
+// ATUALIZAR OS QUATRO KPIs PRINCIPAIS
+function atualizarKpisPrincipais() {
+
+    // Quantidade de rigs críticas
+    document.getElementById("kpiRigsCriticas").textContent =
+        qtdMaquinasCritica;
+
+    // Buscar a tarifa informada no simulador
+    const tarifa = 0.5
+
+    // Se ainda não existe tarifa, não calcular custos
+    if (tarifa === null || tarifa <= 0) {
+
+        document.getElementById("kpiCustoAtual").textContent =
+            "Informe a tarifa";
+
+        document.getElementById("kpiCustoCriticas").textContent =
+            "Informe a tarifa";
+
+        document.getElementById("kpiCustoMedio").textContent =
+            "Informe a tarifa";
+
+        return;
+    }
+
+    // Somar a energia de todas as máquinas
+    const energiaTotalTI = somaEnergia(maquinas);
+
+    // Calcular o custo mensal atual
+    const custoAtual =
+        energiaTotalTI * pueGeralAtual * tarifa * 720;
+
+    // Somar a energia das máquinas críticas
+    let energiaCriticas = 0;
+
+    for (let i = 0; i < maquinas.length; i++) {
+
+        const maquina = maquinas[i];
+
+        const pue = Number(maquina.pueIndividual);
+
+        if (classificarPue(pue) === "critico") {
+
+            energiaCriticas += Number(maquina.somaEnergia);
+        }
+    }
+
+    // Calcular o custo energético das máquinas críticas
+    let custoCriticas = 0;
+
+    for (let i = 0; i < maquinas.length; i++) {
+
+        const maquina = maquinas[i];
+
+        const pue = Number(maquina.pueIndividual);
+
+        if (classificarPue(pue) === "critico") {
+
+            const energia = Number(maquina.somaEnergia);
+
+            custoCriticas += energia * pue * tarifa;
+        }
+    }
+
+    // Calcular o custo médio por máquina
+    let custoMedio = 0;
+
+    if (maquinas.length > 0) {
+
+        custoMedio = custoAtual / maquinas.length;
+    }
+
+    // Mostrar os resultados
+    document.getElementById("kpiCustoAtual").textContent =
+        formatarMoeda(custoAtual);
+
+    document.getElementById("kpiCustoCriticas").textContent =
+        formatarMoeda(custoCriticas);
+
+    document.getElementById("kpiCustoMedio").textContent =
+        formatarMoeda(custoMedio);
+}
+
+
+// 4. ATUALIZAR DIFERENÇA ENTRE META E PUE ATUAL
+function atualizarDiferencaMeta() {
+
+    document.getElementById("meta_pue").textContent =
+        "Meta: " + metaPue.toFixed(2);
+
+    const diferenca = metaPue - pueGeralAtual;
+
+    document.getElementById("dif_meta").textContent =
+        "Diferença: " + diferenca.toFixed(2);
+}
+
+
+// MOSTRAR PUE GERAL
+function mostrarPueGeral(pue) {
+
+    document.getElementById("pue_Atual").textContent =
+        Number(pue).toFixed(2);
+
+    atualizarDiferencaMeta();
+}
+
+
+// 5. CLASSIFICAR PUE INDIVIDUAL
+function classificarPue(pue) {
+
+    if (pue <= 1.30) {
+        return "ideal";
+    }
+
+    if (pue <= 1.50) {
+        return "atencao";
+    }
+
+    return "critico";
+}
+
+
+// 6. CLASSIFICAR TODAS AS MÁQUINAS
+function classificarMaquinas() {
+
+    qtdMaquinasNormais = 0;
+    qtdMaquinasAtencao = 0;
+    qtdMaquinasCritica = 0;
+
+    for (let i = 0; i < maquinas.length; i++) {
+
+        const pue = Number(maquinas[i].pueIndividual);
+        const classificacao = classificarPue(pue);
+
+        if (classificacao == "ideal") {
+            qtdMaquinasNormais++;
+        }
+
+        if (classificacao == "atencao") {
+            qtdMaquinasAtencao++;
+        }
+
+        if (classificacao == "critico") {
+            qtdMaquinasCritica++;
+        }
+    }
+}
+
+
+// 7. CALCULAR PORCENTAGEM
+function porcentageMaquina(parte, total) {
+
+    if (total == 0) {
+        return "0,00";
+    }
+
+    return (parte / total * 100).toFixed(2).replace(".", ",");
+}
+
+
+// 8. MOSTRAR QUANTIDADE E PORCENTAGEM
+function mostrarPueMaquina() {
+
+    const total = maquinas.length;
+
+    document.getElementById("res_normal").textContent =
+        qtdMaquinasNormais + " (" +
+        porcentageMaquina(qtdMaquinasNormais, total) + "%)";
+
+    document.getElementById("res_atencao").textContent =
+        qtdMaquinasAtencao + " (" +
+        porcentageMaquina(qtdMaquinasAtencao, total) + "%)";
+
+    document.getElementById("res_critico").textContent =
+        qtdMaquinasCritica + " (" +
+        porcentageMaquina(qtdMaquinasCritica, total) + "%)";
+}
+
+
+// 9. GRÁFICO DE CLASSIFICAÇÃO
+function desenharGraficoPue() {
+
+    const ctx = document.getElementById("graficoPueMaquinas");
+
+    if (graficoPue) {
+        graficoPue.destroy();
+    }
+
+    graficoPue = new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+            labels: ["Ideal", "Atenção", "Crítico"],
+
+            datasets: [{
+                data: [
+                    qtdMaquinasNormais,
+                    qtdMaquinasAtencao,
+                    qtdMaquinasCritica
+                ],
+
+                backgroundColor: [
+                    "rgba(0,230,166,0.25)",
+                    "rgba(255,176,1,0.25)",
+                    "rgba(255,30,60,0.25)"
+                ],
+
+                borderColor: [
+                    "#00E6A6",
+                    "#FFB001",
+                    "#FF1E3C"
+                ],
+
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#8ea79f"
+                    },
+                    grid: {
+                        display: false
+                    }
+                },
+
+                y: {
+                    display: false,
+                    beginAtZero: true,
+                    grace: "25%"
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+
+// 10. CARREGAR RANKING DAS RIGS
+async function carregarRankingRigs() {
+
+    const corpoTabela = document.getElementById("rankingRigs");
+
+    corpoTabela.innerHTML = "";
+
+    try {
+
+            const respostaNomes = await fetch(
+                `/nomeMaquina/buscar?idEmpresa=${idEmpresa}`
+            );
+
+            const textoResposta = await respostaNomes.text();
+
+            console.log("Status da rota:", respostaNomes.status);
+            console.log("Resposta do Node:", textoResposta);
+
+            if (!respostaNomes.ok) {
+                throw new Error(
+                    "Erro HTTP " + respostaNomes.status + ": " + textoResposta
+                );
+            }
+
+            nomesMaquinas = JSON.parse(textoResposta);
+
+            if (!Array.isArray(nomesMaquinas)) {
+                throw new Error("A rota não retornou uma lista de máquinas.");
+            }
+
+        // Ordena as máquinas pelo PUE, do maior para o menor
+        const maquinasOrdenadas = maquinas.slice();
+
+        maquinasOrdenadas.sort(function (a, b) {
+
+            return Number(b.pueIndividual) - Number(a.pueIndividual);
+        });
+
+        if (maquinasOrdenadas.length === 0) {
+
+            const linha = document.createElement("tr");
+            const coluna = document.createElement("td");
+
+            coluna.colSpan = 4;
+            coluna.textContent = "Nenhuma máquina encontrada.";
+
+            linha.appendChild(coluna);
+            corpoTabela.appendChild(linha);
+
+            return;
+        }
+
+        // Montar uma linha para cada máquina
+        for (let i = 0; i < maquinasOrdenadas.length; i++) {
+
+            const maquina = maquinasOrdenadas[i];
+
+            const idMaquina = Number(
+                maquina.idMaquina ?? maquina.id_maquina
+            );
+
+            const pue = Number(maquina.pueIndividual);
+
+            let nomeFarm = "Não encontrada";
+
+            // Procurar o nome da farm pelo ID da máquina
+            for (let j = 0; j < nomesMaquinas.length; j++) {
+
+                const idNome = Number(
+                    nomesMaquinas[j].id_maquina ?? nomesMaquinas[j].idMaquina
+                );
+
+                if (idNome === idMaquina) {
+
+                    nomeFarm = nomesMaquinas[j].nome_farm;
+                    break;
+                }
+            }
+
+            const classificacao = classificarPue(pue);
+
+            const linha = document.createElement("tr");
+
+            const colunaPosicao = document.createElement("td");
+            colunaPosicao.textContent = (i + 1) + "º";
+
+            const colunaRig = document.createElement("td");
+            colunaRig.textContent =
+                "Rig " + String(idMaquina).padStart(2, "0");
+
+            const colunaFarm = document.createElement("td");
+            colunaFarm.textContent = nomeFarm;
+
+            const colunaPue = document.createElement("td");
+            colunaPue.textContent = pue.toFixed(2);
+
+            if (classificacao === "critico") {
+                colunaPue.className = "pue-critico";
+            }
+
+            if (classificacao === "atencao") {
+                colunaPue.className = "pue-atencao";
+            }
+
+            if (classificacao === "ideal") {
+                colunaPue.className = "pue-ideal";
+            }
+
+            linha.appendChild(colunaPosicao);
+            linha.appendChild(colunaRig);
+            linha.appendChild(colunaFarm);
+            linha.appendChild(colunaPue);
+
+            corpoTabela.appendChild(linha);
+        }
+
+    } catch (erro) {
+
+        console.log("Erro ao carregar ranking:", erro);
+
+        corpoTabela.innerHTML = "";
+
+        const linha = document.createElement("tr");
+        const coluna = document.createElement("td");
+
+        coluna.colSpan = 4;
+        coluna.textContent = "Erro ao carregar ranking.";
+
+        linha.appendChild(coluna);
+        corpoTabela.appendChild(linha);
+    }
+}
+
+
+// 11. SIMULAR CENÁRIO
+function Simular() {
+
+    const cargaTI = lerNumero(
+        document.getElementById("carga_ti_usuario").value
+    );
+
+    const horasMes = lerNumero(
+        document.getElementById("HorasMes").value
+    );
+
+    const tarifa = lerNumero(
+        document.getElementById("tarifa").value
+    );
+
+    const pueDesejado = lerNumero(
+        document.getElementById("pueDesejado").value
+    );
+
+    if (
+        cargaTI === null ||
+        horasMes === null ||
+        tarifa === null ||
+        pueDesejado === null ||
+        cargaTI <= 0 ||
+        horasMes <= 0 ||
+        tarifa <= 0 ||
+        pueDesejado <= 0
+    ) {
+        alert("Preencha todos os campos com valores válidos.");
+        return;
+    }
+
+    if (pueGeralAtual <= 0) {
+        alert("O PUE atual ainda não foi carregado.");
+        return;
+    }
+
+    // Energia de TI consumida no mês
+    const energiaTI = cargaTI * horasMes;
+
+    // Custo mensal atual
+    const custoAtual =
+        energiaTI * pueGeralAtual * tarifa;
+
+    // Custo mensal com o PUE desejado
+    const custoProjetado =
+        energiaTI * pueDesejado * tarifa;
+
+    // Economia mensal
+    const economia = custoAtual - custoProjetado;
+
+    // Mostrar resultados
+    document.getElementById("texto_custoEnergetico").textContent =
+        pueDesejado.toFixed(2);
+
+    document.getElementById("texto_custoAtual").textContent =
+        formatarMoeda(custoAtual);
+
+    document.getElementById("texto_custoProjetado").textContent =
+        formatarMoeda(custoProjetado);
+
+    document.getElementById("texto_economia").textContent =
+        formatarMoeda(economia);
+
+    desenharGraficoCusto(custoAtual, custoProjetado);
+}
+
+
+// 12. FORMATAR VALORES EM REAIS
+function formatarMoeda(valor) {
+
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+
+// 13. GRÁFICO COMPARATIVO DE CUSTOS
+function desenharGraficoCusto(custoAtual, custoProjetado) {
+    atualizarKpisPrincipais();
+
+    const ctx = document.getElementById("grafico");
+
+    if (graficoCusto) {
+        graficoCusto.destroy();
+    }
+
+    graficoCusto = new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+            labels: ["Custo atual", "Custo projetado"],
+
+            datasets: [{
+                label: "Custo mensal",
+
+                data: [
+                    custoAtual,
+                    custoProjetado
+                ],
+
+                backgroundColor: [
+                    "rgba(255,176,1,0.25)",
+                    "rgba(0,230,166,0.25)"
+                ],
+
+                borderColor: [
+                    "#FFB001",
+                    "#00E6A6"
+                ],
+
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#8ea79f"
+                    },
+                    grid: {
+                        display: false
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#8ea79f"
+                    },
+                    grid: {
+                        color: "#17362d"
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+
+// 14. ESTABELECER META
+function setarMeta() {
+
+    const novaMeta = lerNumero(
+        document.getElementById("labubu").value
+    );
+
+    if (novaMeta === null || novaMeta <= 0) {
+        alert("Digite uma meta de PUE válida.");
+        return;
+    }
+
+    metaPue = novaMeta;
+
+    // Salvar a meta no navegador, separada por empresa
+    localStorage.setItem(chaveMeta, metaPue);
+
+    atualizarDiferencaMeta();
+
+    alert("Meta de PUE atualizada!");
+}
+
+
+// 15. INICIAR A PÁGINA
+document.getElementById("labubu").value = metaPue.toFixed(2);
+document.getElementById("tarifa").addEventListener("input", function () {
+    atualizarKpisPrincipais();
+});
+carregarDashboard();
+
+</script>
+
+</body>
+</html> 
