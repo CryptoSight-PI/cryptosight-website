@@ -340,12 +340,7 @@ module.exports = {
     editar,
     excluir, 
     buscarFarmsDoUsuario,
-<<<<<<< HEAD
-    salvarFarmsUsuario
-};
-=======
     salvarFarmsUsuario,
     atualizarFoto,
     buscarFoto
 };
->>>>>>> main
