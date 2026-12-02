@@ -36,7 +36,10 @@
         <!-- HEADER E FILTRO -->
         <div class="mb-6 flex items-center justify-between">
 
-            <h1 class="text-2xl font-bold text-white">Dashboard NOC</h1>
+            <div class="flex items-center gap-4">
+              <h1 class="text-2xl font-bold text-white">Dashboard NOC</h1>
+              <span id="ws-status" class="text-sm text-gray-400">WS: desligado</span>
+            </div>
 
             <div class="flex flex-row gap-2">
                 <div>
@@ -67,44 +70,48 @@
             <!-- bom -->
             <div class="flex min-h-28 flex-col justify-between bg-[#0C1F19] border border-[#207F70] rounded-lg p-4">
                 <div class="flex items-center justify-between">
-                    <span class="font-normal text-lg text-gray-400">Shares aceitos</span>
+                    <span class="font-normal text-lg text-gray-400 kpi-title">Shares aceitos</span>
                     <strong id="kpi-shares-aceitos" class="text-3xl text-[#2dd4a7]">1.284</strong>
                 </div>
-                <span class="flex items-center gap-2 text-sm font-normal text-[#2dd4a7]">
-                    <span class="size-3 rounded-full bg-[#2dd4a7]"></span><span class="text-lg">bom</span>
+                <span class="flex items-center gap-2 text-sm font-normal justify-start kpi-support-row">
+                    <span class="size-3 kpi-badge rounded-full bg-[#2dd4a7]"></span>
+                    <span class="text-base kpi-support-text">bom</span>
                 </span>
             </div>
 
             <!-- ruim -->
             <div class="flex min-h-28 flex-col justify-between bg-[#0C1F19] border border-red-400/60 rounded-lg p-4">
                 <div class="flex items-center justify-between">
-                    <span class="font-normal text-gray-400 text-lg">Shares rejeitados</span>
+                    <span class="font-normal text-gray-400 text-lg kpi-title">Shares rejeitados</span>
                     <strong id="kpi-shares-rejeitados" class="text-3xl text-red-400">5,8%</strong>
                 </div>
-                <span class="flex items-center gap-2 text-sm font-normal text-red-400">
-                    <span class="size-3 rounded-full bg-red-400"></span><span class="text-lg">ruim · limite 2%</span>
+                <span class="flex items-center gap-2 text-sm font-normal justify-start kpi-support-row">
+                    <span class="size-3 kpi-badge rounded-full bg-red-400"></span>
+                    <span class="text-base kpi-support-text">Saudável &lt;2% · Atenção ≥2% · Incidente ≥3%</span>
                 </span>
             </div>
 
             <!-- em alerta -->
             <div class="flex min-h-28 flex-col justify-between bg-[#0C1F19] border border-[#207F70] rounded-lg p-4">
                 <div class="flex items-center justify-between">
-                    <span class="font-normal text-gray-400 text-lg">Shares stale</span>
+                    <span class="font-normal text-gray-400 text-lg kpi-title">Shares stale</span>
                     <strong id="kpi-shares-stale" class="text-3xl text-[#FFAE00]">1,6%</strong>
                 </div>
-                <span class="flex items-center gap-2 text-sm font-normal text-[#FFAE00]">
-                    <span class="size-3 rounded-full bg-[#FFAE00]"></span><span class="text-lg">Em atenção · limite 2%</span>
+                <span class="flex items-center gap-2 text-sm font-normal justify-start kpi-support-row">
+                    <span class="size-3 kpi-badge rounded-full bg-[#FFAE00]"></span>
+                    <span class="text-base kpi-support-text">Saudável &lt;0.5% · Atenção ≥0.5% · Incidente ≥1%</span>
                 </span>
             </div>
 
             <!-- ruim -->
             <div class="flex min-h-28 flex-col justify-between bg-[#0C1F19] border border-red-400/60 rounded-lg p-4">
                 <div class="flex items-center justify-between">
-                    <span class="font-normaltext-gray-400 text-lg">Latência da pool</span>
+                    <span class="font-normal text-gray-400 text-lg kpi-title">Latência até a pool</span>
                     <strong id="kpi-latencia-pool" class="text-3xl text-red-400">212 ms</strong>
                 </div>
-                <span class="flex items-center gap-2 text-sm font-normal text-red-400">
-                    <span class="size-3 rounded-full bg-red-400"></span><span class="text-lg">ruim · limite 150 ms</span>
+                <span class="flex items-center gap-2 text-sm font-normal justify-start kpi-support-row">
+                    <span class="size-3 kpi-badge rounded-full bg-red-400"></span>
+                    <span class="text-base kpi-support-text">Saudável &lt;100ms · Atenção ≥100ms · Incidente ≥200ms</span>
                 </span>
             </div>
 
@@ -114,19 +121,22 @@
         <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
 
         <!-- GRAFICO DE CORRELACAO DE INCIDENTE -->
-        <div class="md:col-span-3 flex flex-col gap-4">
+            <div class="md:col-span-3 flex flex-col gap-4">
             <div class="md:col-span-3 bg-[#0C1F19] border border-[#207F70] rounded-lg p-6 min-h-120">
                 <h2 class="text-2xl">Correlação de índices</h2>
-                <h4 class="font-ibm-mono text-gray-500 mt-1">Gráfico de linha temporal do Endpoint da API</h4>
+                <h4 class="font-ibm-mono text-gray-500 mt-1 mb-4">Linha temporal do Endpoint da API</h4>
 
+                <h3 class="font-inter text-lg">Hashrate Efetivo</h3>
                 <div class="w-full mt-8 mb-6">
                     <canvas id="grafico-hashrate-efetivo"></canvas>
                 </div>
 
+                <h3 class="font-inter text-lg">Latência até a pool</h3>
                 <div class="w-full mb-6">
                     <canvas id="grafico-latencia-pool"></canvas>
                 </div>
 
+                <h class="font-inter text-lg">Shares rejeitados + stale</h3>
                 <div class="w-full mb-6">
                     <canvas id="grafico-shares-rejeitados"></canvas>
                 </div>
@@ -134,104 +144,24 @@
             </div>
 
 
-            <!-- GRAFICO DE LINHA TEMPORAL -->
-            <div class="flex-1 bg-[#0C1F19] border border-[#207F70] rounded-lg p-6 min-h-40">        
-                <div class="mb-8">
-                    <h2 class="text-2xl">Linha Temporal</h2>
-                    <h4 class="font-ibm-mono text-gray-500 mt-1">Rota de resposta do Endpoint da API</h4>
-                </div>
-
-
-                <div class="flex flex-col gap-5">
-                    <!-- Farm A -->
-                    <section>
-                        <!-- <p class="mb-2 font-ibm-mono text-red-400">Farm A · Sessão 2 · Rig-03</p> -->
-                        <div class="flex items-center">
-                            <div class="no"><span class="no-nome">Farm-03 · </span><strong class="no-valor">ativa</strong></div>
-                            <span class="linha"></span>
-                            <div class="no"><span class="no-nome">Gateway</span><strong class="no-valor">2 ms</strong></div>
-                            <span class="linha"></span>
-                            <div class="no"><span class="no-nome">DNS</span><strong class="no-valor">18 ms</strong></div>
-                            <span class="linha linha--falha"></span>
-                            <div class="no no--nao-medido"><span class="no-nome">Rota externa</span><strong class="no-valor">não medida</strong></div>
-                            <span class="linha linha--falha"></span>
-                            <div class="no no--falha"><span class="no-nome">Pool</span><strong class="no-valor">212 ms</strong></div>
-                        </div>
-                    </section>
-                </div>
-            </div>
+            <!-- Linha Temporal removida conforme solicitado -->
 
         </div>
 
 
-        <div class="md:col-span-1 bg-[#0C1F19] border border-[#207F70] rounded-lg p-6">
+        <div class="md:col-span-1 bg-[#0C1F19] border border-[#207F70] rounded-lg p-6 min-h-120">
             <div class="flex flex-row gap-2 mb-6 text-xl">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot preview-icon"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> Diagnóstico do CryptoAgent  
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot preview-icon"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>CryptoAgent  
             </div>
-
-            <ul id="diag-lista" class="flex flex-col gap-4 my-6">
-                <li class="flex flex-col gap-4">
-                    <div class="text-sm font-ibm-mono">
-                        <div class="flex flex-row justify-between w-full">
-                            <h3 class="text-lg font-bold font-inter mb-2">Rede Local</h3>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33d17a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check preview-icon"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>
-                        </div>
-                        <p class="text-gray-400">gateway 2 ms · DNS 18 ms · eth0 ativa, 0 erros de 8 entrada/saída</p>
-                        <div class="w-full h-px bg-gray-600 mt-4"></div>
-                    </div>  
-                </li>
-                <li class="flex flex-col gap-4">
-                    <div class="text-sm font-ibm-mono">
-                        <div class="flex flex-row justify-between w-full">
-                            <h3 class="text-lg font-bold font-inter mb-2">Caminho até a pool</h3>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33d17a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check preview-icon"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg>
-                        </div>
-                        <p class="text-gray-400">gateway 2 ms · DNS 18 ms · eth0 ativa, 0 erros de 8 entrada/saída</p>
-                        <div class="w-full h-px bg-gray-600 mt-4"></div>
-                    </div>  
-                </li>
-                <li class="flex flex-col gap-4">
-                    <div class="text-sm font-ibm-mono">
-                        <div class="flex flex-row justify-between w-full">
-                            <h3 class="text-lg font-bold font-inter mb-2">Hardware</h3>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e01b24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-exclamation-point preview-icon"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-                        </div>
-                        <p class="text-gray-400">gateway 2 ms · DNS 18 ms · eth0 ativa, 0 erros de 8 entrada/saída</p>
-                        <div class="w-full h-px bg-gray-600 mt-4"></div>
-                    </div>  
-                </li>
-            </ul>
+            <!-- Sessões removidas. Mantemos somente o indicio abaixo -->
 
             <div class="flex flex-col gap-2 md:col-span-1 bg-[#ffae0015] border border-[#FFAE00] rounded-lg p-6 h-fit">
-                <h6 class="text-[#FFAE00] font-ibm-mono">INDÍCIO</h6>
-                <h3 class="text-xl font-inter font-bold mb-4">Fora da rede local: pool ou rota externa</h3>
-                <p>A latência subiu antes de o hashrate cair, e gateway e hardware estão normais.</p>
-                
-                <ol class="mt-3 flex flex-col gap-3">
-                        <li class="flex gap-3">
-                            <span class="font-ibm-mono text-[#FFAE00]">1</span>
-                            <div>
-                                <h4 class="font-inter font-bold">Testar a rota</h4>
-                                <p class="text-sm font-semibold font-ibm-mono font-normal text-gray-400">ping e traceroute até o pool; veja DNS e firewall.</p>
-                            </div>
-                        </li>
-
-                        <li class="flex gap-3">
-                            <span class="font-ibm-mono text-[#FFAE00]">2</span>
-                            <div>
-                                <h4 class="font-inter font-bold">Conferir a configuração</h4>
-                                <p class="text-sm font-semibold font-ibm-mono font-normal text-gray-400">URL, porta e credenciais do pool no minerador.</p>
-                            </div>
-                        </li>
-
-                        <li class="flex gap-3">
-                            <span class="font-ibm-mono text-[#FFAE00]">3</span>
-                            <div>
-                                <h4 class="font-inter font-bold">Reiniciar e retestar</h4>
-                                <p class="text-sm font-semibold font-ibm-mono font-normal text-gray-400">reinicie o minerador e confirme RTT abaixo de 150 ms.</p>
-                            </div>
-                        </li>
-                    </ol>
+                <h6 class="text-[#FFAE00] font-ibm-mono">DIAGNÓSTICO</h6>
+                <!-- <h3 class="text-xl font-inter font-bold mb-4">Fora da rede local: pool ou rota externa</h3> -->
+                <div id="indicio-content"></div>
+                <div class="mt-4">
+                    <button id="consult-agent" class="px-3 py-2 bg-[#207F70] hover:bg-[#1f6d5e] rounded text-sm font-semibold">Consultar Agente</button>
+                </div>
             </div>
         </div>
 
