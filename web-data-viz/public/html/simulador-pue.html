@@ -4,11 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador de PUE</title>
+    <link rel="icon" href="../../assets/imgs/logo.png">
+
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/output.css">
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <style>
         :root {
@@ -30,6 +33,7 @@
         body {
             margin: 0;
             min-height: 100vh;
+            padding-left: 3.75rem;
             color: var(--texto);
             font-family: var(--fonte);
             background: linear-gradient(135deg, #0d1412 0%, #09483f 50%, #0d1412 100%);
@@ -328,7 +332,28 @@
         </div>
         </a>
     </dialog>
+    <!-- Cabeçalho -->
+    <div class="border-b border-[#207F70] flex flex-row justify-between p-5 pl-10 pr-15 place-content-center">
+        <div class="flex flex-row gap-5">
+            <div class="bg-[#207F70] rounded-2xl pl-4 pr-6 pt-3 pb-3 flex flex-row">
+                <img src="../assets/imgs/bitdeer-logo.svg" alt="">
+                <p id="nome_empresa" class="ml-3 font-semibold text-sm text-nowrap place-content-center">Bitdeer Technologies Group</p>
+            </div>
+        </div>
+        <div class="flex flex-row align-baseline">
+            <p id="nome_usuario" class="font-bold place-self-center mr-3 text-lg">...</p>
+            <label class="relative cursor-pointer group" title="Alterar foto" style="margin:0">
+                <img id="foto_usuario" src="../assets/imgs/foto-template.jpg" class="size-15 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="enviarFoto(this)">
+            </label>
+        </div>
+    </div>
+        
 <main>
+    
          <!-- TÍTULO DO MONITORAMENTO -->
         <h1 class="monitoramento-titulo">
             Monitoramento de PUE
@@ -468,7 +493,7 @@
                 <div class="campos">
                     <div>
                         <label for="carga_ti_usuario">Carga de TI (kW)</label>
-                        <input type="text" id="carga_ti_usuario" placeholder="100">
+                        <input type="text" id="carga_ti_usuario" placeholder="10000">
                     </div>
 
                     <div>
@@ -539,11 +564,53 @@
 </main>
 
 <script>
+    const idEmpresa = Number(sessionStorage.getItem("ID_EMPRESA"));
+
+    nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
+
+
+    fetch(`/empresas/buscar/${idEmpresa}`).then((dados) => {
+        dados.json().then(resposta => {
+            nome_empresa.innerHTML = resposta[0].nome_fantasia;
+        })
+    })
+
+    fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`).then(r =>
+    r.json()).then(dados => {
+        if (dados.foto) foto_usuario.src = dados.foto + "?v=" + Date.now();
+    })
+
+    function enviarFoto(input) {
+        let arquivo = input.files[0];
+        if (!arquivo) return;
+
+        if (arquivo.size > 2 * 1024 * 1024) {
+            alert("A imagem deve ter até 2MB.");
+            return;
+        }
+
+        let leitor = new FileReader();
+
+        leitor.onload =  () => {
+            fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ imagem: leitor.result })
+            }).then(r => {
+                    if (!r.ok) throw new Error();
+                    location.reload();
+                }).catch(() => alert("Não foi possível salvar a foto."));
+        };
+
+        leitor.readAsDataURL(arquivo);
+    }
+
+
+
 Chart.defaults.font.family = "'Space Mono', 'Courier New', monospace";
 
 // ID DA EMPRESA
 
-const idEmpresa = Number(sessionStorage.getItem("ID_EMPRESA"));
 
 // DADOS DAS MÁQUINAS
 let maquinas = [];
