@@ -6,6 +6,22 @@ var redis = require("../database/redis-noc");
 var PREFIXO_STATUS = "device:status:";
 var PREFIXO_ULTIMO_IP = "device:lastip:"; // opcional: IP sem TTL, para o "Last received IP"
 
+// Limites de alerta. Ajuste os números aqui: é o único lugar que decide o status.
+// atencao: a partir deste valor | critico: a partir deste valor
+var LIMITES = {
+    latenciaMs: { atencao: 100, critico: 200 },
+    jitterMs:   { atencao: 30,  critico: 60 },
+    perdaPct:   { atencao: 2,   critico: 5 }
+};
+
+var NOMES_METRICAS = {
+    latenciaMs: "Latência",
+    jitterMs: "Jitter",
+    perdaPct: "Packet loss"
+};
+
+var UNIDADES = { latenciaMs: " ms", jitterMs: " ms", perdaPct: "%" };
+
 
 function nomeDaMaquina(id) {
     return "Rig-" + String(id).padStart(2, "0");
@@ -22,19 +38,58 @@ function lerJson(texto) {
     }
 }
 
+// Olha cada métrica e devolve só as que passaram de algum limite:
+// [{ nivel: "critico" | "atencao", texto: "Latência acima do limite crítico (210 ms)" }]
+function avaliarMetricas(dadosRedis) {
+    var achados = [];
+
+    Object.keys(LIMITES).forEach(function (metrica) {
+        var valor = dadosRedis[metrica];
+
+        if (valor === null || valor === undefined) {
+            return; // métrica não medida: não conta como alerta
+        }
+
+        var limite = LIMITES[metrica];
+        var nome = NOMES_METRICAS[metrica];
+        var mostrado = " (" + valor + UNIDADES[metrica] + ")";
+
+        if (valor >= limite.critico) {
+            achados.push({ nivel: "critico", texto: nome + " acima do limite crítico" + mostrado });
+        } else if (valor >= limite.atencao) {
+            achados.push({ nivel: "atencao", texto: nome + " acima do limite de atenção" + mostrado });
+        }
+    });
+
+    return achados;
+}
+
 function classificarStatus(dadosRedis) {
     if (dadosRedis === null) {
         return "offline";
     }
 
-    // TODO: comparar latenciaMs, jitterMs e perdaPct com os limites
-    // e devolver "critico" ou "atencao" quando passar deles.
+    var achados = avaliarMetricas(dadosRedis);
+
+    if (achados.some(function (a) { return a.nivel === "critico"; })) {
+        return "critico";
+    }
+    if (achados.length > 0) {
+        return "atencao";
+    }
     return "normal";
 }
 
 function motivosDoStatus(status, dadosRedis) {
-    // TODO: devolver os textos do diagnóstico, ex.: ["Latência acima do limite"]
-    return [];
+    if (status === "offline") {
+        return ["Sem heartbeat válido"];
+    }
+
+    if (dadosRedis === null || status === "normal") {
+        return []; // o modal mostra "Dentro dos limites" quando a lista vem vazia
+    }
+
+    return avaliarMetricas(dadosRedis).map(function (a) { return a.texto; });
 }
 
 function buscarFarm(idEmpresa, idFarm) {
