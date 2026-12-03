@@ -15,17 +15,31 @@ function lerId(valor) {
 function resumo(req, res) {
     var idEmpresa = lerId(req.params.id_empresa);
 
+    console.log("================================");
+    console.log("REQUISIÇÃO: RESUMO DAS FARMS");
+    console.log("ID EMPRESA:", idEmpresa);
+    console.log("================================");
+
     if (idEmpresa === null) {
-        return res.status(400).json({ erro: "id_empresa inválido" });
+        return res.status(400).json({
+            erro: "id_empresa inválido"
+        });
     }
 
     nocModel.resumoDasFarms(idEmpresa)
         .then(function (farms) {
+            console.log("Farms encontradas:", farms);
             res.status(200).json(farms);
         })
         .catch(function (erro) {
-            console.log("Erro ao montar o resumo das farms:", erro);
-            res.status(500).json({ erro: "Erro ao buscar os dados das farms" });
+            console.error("ERRO NO RESUMO DAS FARMS:");
+            console.error(erro);
+
+            res.status(500).json({
+                erro: erro.message,
+                sqlMessage: erro.sqlMessage,
+                code: erro.code
+            });
         });
 }
 

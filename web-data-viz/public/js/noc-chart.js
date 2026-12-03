@@ -81,6 +81,24 @@ function getLatStatus(ms) {
   return { state: 'ideal', color: KPI_COLORS.ideal, supportText: support };
 }
 
+// Determine hashrate status using same business rule as "shares aceitos":
+// compare current total to an expected reference and use thresholds 95%/90%.
+function getHashrateStatus(currentMH, expectedMH) {
+  const support = expectedMH == null ? 'Referência não disponível' : `Base ${((expectedMH||0)/100).toFixed(1)} GH/s`;
+  if (currentMH == null || isNaN(currentMH)) return { state: 'ideal', color: KPI_COLORS.ideal, supportText: support };
+  if (!expectedMH || expectedMH <= 0) return { state: 'ideal', color: KPI_COLORS.ideal, supportText: support };
+  const ratio = currentMH / expectedMH;
+  if (ratio >= 0.95) return { state: 'ideal', color: KPI_COLORS.ideal, supportText: support };
+  if (ratio >= 0.90) return { state: 'alerta', color: KPI_COLORS.alerta, supportText: support };
+  return { state: 'critico', color: KPI_COLORS.critico, supportText: support };
+}
+
+function formatGH(valueGH) {
+  if (valueGH == null || isNaN(valueGH)) return '—';
+  // show 1 decimal for reasonable readability
+  return Number(valueGH).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 // Aggregation helpers: choose bucket based on span and desired max points
 function chooseBucketSeconds(rows, period, targetMaxPoints = 200) {
   if (!rows || rows.length < 2) return 1;
@@ -650,22 +668,25 @@ async function atualizarGraficos () {
       const pctRej = Number(kpi.pct_shares_rejeitados) || 0; // percent (0-100)
       const pctStale = Number(kpi.pct_shares_stale) || 0; // percent (0-100)
       const maquinasCount = Number(kpi.maquinas_count) || 0;
-      const latPool = kpi.latencia_pool == null ? null : Number(kpi.latencia_pool);
 
       // write raw values first
       const elAccepted = document.getElementById('kpi-shares-aceitos');
       const elRej = document.getElementById('kpi-shares-rejeitados');
       const elStale = document.getElementById('kpi-shares-stale');
-      const elLat = document.getElementById('kpi-latencia-pool');
+      const elHash = document.getElementById('kpi-latencia-pool'); // repurposed element for hashrate
       if (elAccepted) elAccepted.textContent = accepted;
       if (elRej) elRej.textContent = (pctRej ? pctRej + '%' : '0%');
       if (elStale) elStale.textContent = (pctStale ? pctStale + '%' : '0%');
-      if (elLat) elLat.textContent = (latPool != null ? latPool + ' ms' : '—');
+
+      // display hashrate value provided by KPI (backend returns hashrate in MH/s)
+      const hashTotalMH = (kpi.hashrate == null) ? null : Number(kpi.hashrate);
+      const hashTotalGH = hashTotalMH != null ? (hashTotalMH / 1000) : null;
+      if (elHash) elHash.textContent = (hashTotalGH != null ? formatGH(hashTotalGH) + ' GH/s' : '—');
 
       // number of captures (medicoes) in the interval is returned by the backend
       const medicoesCount = Number(kpi.medicoes_count) || 0;
 
-      // determine shares accepted status using expected = maquinas * medicoes_count
+      // determine shares accepted status using expected = maquinas * medicoes_count (unchanged)
       let acceptedStatus = { state: 'ideal', color: KPI_COLORS.ideal, label: 'bom', limitText: '' };
       const expected = maquinasCount * medicoesCount;
       if (expected > 0) {
@@ -676,42 +697,27 @@ async function atualizarGraficos () {
         acceptedStatus.color = KPI_COLORS[acceptedStatus.state === 'ideal' ? 'ideal' : (acceptedStatus.state === 'alerta' ? 'alerta' : 'critico')];
         acceptedStatus.limitText = `esperado ${Math.round(expected).toLocaleString()}`;
       } else {
-        // no machines -> neutral/ideal
         acceptedStatus = { state: 'ideal', color: KPI_COLORS.ideal, label: 'bom', limitText: 'sem máquinas' };
       }
 
-      // shares rejected/stale/latency statuses using centralized helpers
+      // shares rejected/stale statuses using centralized helpers
       const rejStatus = getRejStatus(pctRej);
       const staleStatus = getStaleStatus(pctStale);
-      const latStatus = getLatStatus(latPool);
 
       // apply styles to KPI cards (use supportText provided by helpers)
       applyCardStyle('kpi-shares-aceitos', acceptedStatus, { supportText: acceptedStatus.limitText });
       applyCardStyle('kpi-shares-rejeitados', rejStatus, { supportText: rejStatus.supportText });
       applyCardStyle('kpi-shares-stale', staleStatus, { supportText: staleStatus.supportText });
-      applyCardStyle('kpi-latencia-pool', latStatus, { supportText: latStatus.supportText });
 
-      // update charts colors based on status (shares chart uses worst of rej/stale)
+      // update shares chart color based on status (shares chart uses worst of rej/stale)
       const overallSharesState = (rejStatus.state === 'critico' || staleStatus.state === 'critico') ? 'critico' : ((rejStatus.state === 'alerta' || staleStatus.state === 'alerta') ? 'alerta' : 'ideal');
       const sharesColor = KPI_COLORS[overallSharesState === 'ideal' ? 'ideal' : (overallSharesState === 'alerta' ? 'alerta' : 'critico')];
-      const rttColor = latStatus.color;
-
-      // apply to cores and update chart datasets
       cores.shares = sharesColor;
-      cores.rtt = rttColor;
-      // chartShares dataset 0
       if (chartShares && chartShares.data && chartShares.data.datasets && chartShares.data.datasets[0]) {
         chartShares.data.datasets[0].borderColor = sharesColor;
         chartShares.data.datasets[0].backgroundColor = hexToRgba(sharesColor, 0.12);
+        chartShares.update();
       }
-        // chartRtt dataset 0
-        if (chartRtt && chartRtt.data && chartRtt.data.datasets && chartRtt.data.datasets[0]) {
-          chartRtt.data.datasets[0].borderColor = rttColor;
-          chartRtt.data.datasets[0].backgroundColor = hexToRgba(rttColor, 0.12);
-        }
-      // update legends by forcing regenerate via defaults usage in each chart
-      if (chartShares) chartShares.update();
-      if (chartRtt) chartRtt.update();
     }
 
     // fetch eficiencia and medicao_rede, then update charts
@@ -814,6 +820,37 @@ async function atualizarGraficos () {
       const bucket = 1;
       const aggMed = aggregateMedicao(medicaoRows, bucket);
       dataRtt = aggMed.map(r => Number(r.latencia_pool) || 0);
+    }
+
+    // compute hashrate reference (expected) from eficienciaRows: total per timestamp
+    try {
+      if (Array.isArray(eficienciaRows) && eficienciaRows.length) {
+        const totalsMap = new Map();
+        eficienciaRows.forEach(r => {
+          try {
+            const ts = parseTimestamp(r.timestamp_medicao).toISOString();
+            const v = Number(r.hashrate) || 0; // MH/s
+            totalsMap.set(ts, (totalsMap.get(ts) || 0) + v);
+          } catch (e) { /* ignore bad rows */ }
+        });
+        const totals = Array.from(totalsMap.values());
+        const expectedTotalMH = totals.length ? Math.max(...totals) : null; // reference: peak total observed in period (MH/s)
+        // store for future WS / incoming KPI processing
+        window.nocExpectedHashTotal = expectedTotalMH;
+
+        // compute status for hashrate KPI using same thresholds as shares aceitos
+        const currentHashMH = (kpi && kpi.hashrate) ? Number(kpi.hashrate) : ((window.nocStatus && window.nocStatus.hashrate) ? Number(window.nocStatus.hashrate) : 0);
+        const hashStatus = getHashrateStatus(currentHashMH, expectedTotalMH);
+        applyCardStyle('kpi-latencia-pool', hashStatus, { supportText: hashStatus.supportText });
+        // apply color to hashrate chart
+        cores.hashrate = hashStatus.color;
+        if (chartHashrate && chartHashrate.data && chartHashrate.data.datasets && chartHashrate.data.datasets[0]) {
+          chartHashrate.data.datasets[0].borderColor = hashStatus.color;
+          chartHashrate.data.datasets[0].backgroundColor = hexToRgba(hashStatus.color, 0.12);
+        }
+      }
+    } catch (e) {
+      console.warn('Erro ao calcular referência de hashrate', e);
     }
 
     // update charts safely
@@ -940,18 +977,20 @@ function processIncomingKPI(kpi) {
     const pctRej = Number(kpi.pct_shares_rejeitados) || 0;
     const pctStale = Number(kpi.pct_shares_stale) || 0;
     const maquinasCount = Number(kpi.maquinas_count) || 0;
-    const latPool = kpi.latencia_pool == null ? null : Number(kpi.latencia_pool);
+    // hashrate from KPI (backend: MH/s)
+    const hashTotalMH = (kpi.hashrate == null) ? null : Number(kpi.hashrate);
+    const hashTotalGH = hashTotalMH != null ? (hashTotalMH / 1000) : null;
 
     const elAccepted = document.getElementById('kpi-shares-aceitos');
     const elRej = document.getElementById('kpi-shares-rejeitados');
     const elStale = document.getElementById('kpi-shares-stale');
-    const elLat = document.getElementById('kpi-latencia-pool');
+    const elHash = document.getElementById('kpi-latencia-pool');
     if (elAccepted) elAccepted.textContent = accepted;
     if (elRej) elRej.textContent = (pctRej ? pctRej + '%' : '0%');
     if (elStale) elStale.textContent = (pctStale ? pctStale + '%' : '0%');
-    if (elLat) elLat.textContent = (latPool != null ? latPool + ' ms' : '—');
+    if (elHash) elHash.textContent = (hashTotalGH != null ? formatGH(hashTotalGH) + ' GH/s' : '—');
 
-    // follow same color/status logic using central helpers
+    // follow same color/status logic using central helpers for shares
     const medicoesCount = Number(kpi.medicoes_count) || 0;
     const expected = maquinasCount * medicoesCount;
     let acceptedStatus = { state: 'ideal', color: KPI_COLORS.ideal, limitText: '' };
@@ -966,12 +1005,15 @@ function processIncomingKPI(kpi) {
 
     const rejStatus = getRejStatus(pctRej);
     const staleStatus = getStaleStatus(pctStale);
-    const latStatus = getLatStatus(latPool);
 
     applyCardStyle('kpi-shares-aceitos', acceptedStatus, { supportText: acceptedStatus.limitText });
     applyCardStyle('kpi-shares-rejeitados', rejStatus, { supportText: rejStatus.supportText });
     applyCardStyle('kpi-shares-stale', staleStatus, { supportText: staleStatus.supportText });
-    applyCardStyle('kpi-latencia-pool', latStatus, { supportText: latStatus.supportText });
+
+    // determine hashrate status using stored expected if available
+    const expectedTotalMH = window.nocExpectedHashTotal || null;
+    const hashStatus = getHashrateStatus(hashTotalMH, expectedTotalMH);
+    applyCardStyle('kpi-latencia-pool', hashStatus, { supportText: hashStatus.supportText });
 
     // publish status snapshot (single object, used by BobIA and UI)
     try {
@@ -985,12 +1027,12 @@ function processIncomingKPI(kpi) {
         shares_aceitos: accepted,
         pct_shares_rejeitados: pctRej,
         pct_shares_stale: pctStale,
-        latencia_pool: latPool,
+        hashrate: hashTotalMH,
         status: {
           shares_aceitos: acceptedStatus.state,
           shares_rejeitados: rejStatus.state,
           shares_stale: staleStatus.state,
-          latencia_pool: latStatus.state
+          hashrate: hashStatus.state
         }
       };
     } catch (e) { /* ignore snapshot failures */ }
@@ -998,18 +1040,18 @@ function processIncomingKPI(kpi) {
     // update chart colors
     const overallSharesState = (rejStatus.state === 'critico' || staleStatus.state === 'critico') ? 'critico' : ((rejStatus.state === 'alerta' || staleStatus.state === 'alerta') ? 'alerta' : 'ideal');
     const sharesColor = KPI_COLORS[overallSharesState === 'ideal' ? 'ideal' : (overallSharesState === 'alerta' ? 'alerta' : 'critico')];
-    const rttColor = latStatus.color;
     cores.shares = sharesColor;
-    cores.rtt = rttColor;
     if (chartShares && chartShares.data && chartShares.data.datasets && chartShares.data.datasets[0]) {
       chartShares.data.datasets[0].borderColor = sharesColor;
       chartShares.data.datasets[0].backgroundColor = hexToRgba(sharesColor, 0.12);
       chartShares.update();
     }
-    if (chartRtt && chartRtt.data && chartRtt.data.datasets && chartRtt.data.datasets[0]) {
-      chartRtt.data.datasets[0].borderColor = rttColor;
-      chartRtt.data.datasets[0].backgroundColor = hexToRgba(rttColor, 0.12);
-      chartRtt.update();
+    // apply hashrate color to hashrate chart
+    cores.hashrate = hashStatus.color;
+    if (chartHashrate && chartHashrate.data && chartHashrate.data.datasets && chartHashrate.data.datasets[0]) {
+      chartHashrate.data.datasets[0].borderColor = hashStatus.color;
+      chartHashrate.data.datasets[0].backgroundColor = hexToRgba(hashStatus.color, 0.12);
+      chartHashrate.update();
     }
   } catch (e) {
     console.warn('processIncomingKPI error', e);
