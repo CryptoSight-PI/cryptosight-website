@@ -44,7 +44,7 @@ function calcularRendimentoReais(hashrate, dadosBlockchain, precoBitcoin) {
     }
 
     if (hashrateNumero < 1000000000000) {
-        hashrateNumero = hashrateNumero * (10 ** 12);
+        hashrateNumero = hashrateNumero * (10 ** 6);
     }
 
     var hash = (hashrateNumero * dadosBlockchain.blockReward * 86400) / (dadosBlockchain.difficulty * (2 ** 32));
@@ -52,7 +52,7 @@ function calcularRendimentoReais(hashrate, dadosBlockchain, precoBitcoin) {
 }
 
 async function getRendimentoMaquina(id_empresa, tempo) {
-    var instrucaoSql = `SELECT e.id_maquina as maquina, m.id_sessao as sessao, s.id_farm as farm, avg(e.hashrate) as hashrate, date(e.timestamp_medicao) as dia FROM eficiencia_maquina e JOIN maquina m on e.id_maquina = m.id JOIN sessao s on m.id_sessao = s.id JOIN farm f on s.id_farm = f.id WHERE f.id_empresa = ${id_empresa} and date(e.timestamp_medicao) >= DATE_SUB(CURDATE(), INTERVAL ${tempo} DAY) group by date(e.timestamp_medicao), e.id_maquina;`;
+    var instrucaoSql = `SELECT e.id_maquina as maquina, m.id_sessao as sessao, s.id_farm as farm, sum(e.hashrate) as hashrate, date(e.timestamp_medicao) as dia FROM eficiencia_maquina e JOIN maquina m on e.id_maquina = m.id JOIN sessao s on m.id_sessao = s.id JOIN farm f on s.id_farm = f.id WHERE f.id_empresa = ${id_empresa} and date(e.timestamp_medicao) >= DATE_SUB(CURDATE(), INTERVAL ${tempo} DAY) group by date(e.timestamp_medicao), e.id_maquina;`;
 
     console.log("Executando instrução: " + instrucaoSql);
 
