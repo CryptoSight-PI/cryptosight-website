@@ -392,12 +392,7 @@ module.exports = {
     historicoDeTrafego,
     getKPIs,
     getEficiencia,
-<<<<<<< HEAD
     getMedicaoRede,
     getEficienciaAggregated,
     getMedicaoRedeAggregated
 };
-=======
-    getMedicaoRede
-};
->>>>>>> main

@@ -211,10 +211,10 @@ function pegarIdEmpresa() {
 }
 
 // Sem empresa na sessão (ou com o texto "undefined" que o sessionStorage guarda quando o login não trouxe o id)
-function estaLogado() {
-    var id = sessionStorage.ID_EMPRESA;
-    return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
-}
+//function estaLogado() {
+//    var id = sessionStorage.ID_EMPRESA;
+//    return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
+//}
 
 function mostrarDados(farms) {
     renderizarSelect(farms);

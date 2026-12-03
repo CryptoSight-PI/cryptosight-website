@@ -211,9 +211,5 @@ module.exports = {
     eficiencia,
     eficienciaAgg,
     medicaoRede
-<<<<<<< HEAD
     ,medicaoRedeAgg
 };
-=======
-};
->>>>>>> main
