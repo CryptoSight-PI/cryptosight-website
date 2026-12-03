@@ -210,6 +210,6 @@ module.exports = {
     kpis,
     eficiencia,
     eficienciaAgg,
-    medicaoRede
-    ,medicaoRedeAgg
+    medicaoRede,
+    medicaoRedeAgg
 };
