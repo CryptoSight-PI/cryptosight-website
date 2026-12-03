@@ -57,9 +57,16 @@
 
 
     <div class="ml-5 mr-5 md:ml-10 md:mr-15 pb-10 flex flex-col gap-4 font-[Inter] tabular-nums text-[#eaf3f0]">
-        <div class="mt-7 mr-15 flex flex-row items-center gap-2 text-sm font-space-mono text-[#A0B5AC]">
-            <span class="text-white font-semibold text-2xl">Macrovisão</span> <span id="ultima_coleta" class="whitespace-nowrap text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>Última coleta</span>
-            
+        <div class="mt-7 -mb-2 flex flex-row flex-wrap items-center gap-2 text-sm font-space-mono text-[#A0B5AC]">            
+            <span class="text-white font-semibold text-2xl">Macrovisão</span>
+            <span id="ultima_coleta" class="whitespace-nowrap text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>Última coleta</span>
+            <span id="data_hoje" class="whitespace-nowrap text-xs text-gray-400"></span>
+
+            <p class="ml-auto flex items-center gap-4 text-[11px] text-[#A0B5AC]">
+                <span>Meta ideal:</span>
+                <span><i class="fa-solid fa-bullseye mr-1" style="color:#00E6A6"></i>verde = cumprida</span>
+                <span><i class="fa-solid fa-bullseye mr-1" style="color:#A0B5AC"></i>cinza = não cumprida</span>
+            </p>
         </div>
 
         <section aria-label="Indicadores" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -80,13 +87,13 @@
                     <span id="reincidentes_anterior"></span>
                     <span class="font-semibold whitespace-nowrap text-[#00E6A6]">Ver máquinas →</span>
                 </div>
-                <p id="texto_meta_reincidentes" class="mt-2 border-t border-[#207F70]/40 pt-1.5 text-[11px] text-[#A0B5AC]"><i id="ic_meta_reincidentes" class="fa-solid fa-bullseye mr-1 text-[#6d6f6e]"></i></p>
+                <!-- <p id="texto_meta_reincidentes" class="mt-2 border-t border-[#207F70]/40 pt-1.5 text-[11px] text-[#A0B5AC]"></p> -->
             </div>
         </article>
         <article id="kpi_horario" class="flex min-w-0 flex-col rounded-2xl border border-t-[3px] border-[#207F70]/50 border-t-[#6d6f6e] bg-[#0d1f18] px-5 pt-3.5 pb-4">
             <p class="text-[13px] font-medium">Dia e horário que mais dão problema</p>
-            <p id="horario_valor" class="mt-2 truncate font-space-mono text-[26px] leading-tight font-bold sm:text-[42px]">...</p>
-            <div class="mt-auto pt-3 text-xs text-[#A0B5AC]">
+            <p id="horario_valor" class=" mt-2 truncate font-space-mono text-[26px] leading-tight font-bold sm:text-[42px]">...</p>
+            <div class=" mt-auto pt-3 text-xs text-[#A0B5AC]">
                 <p id="horario_detalhe">Carregando...</p>
             </div>
         </article>
@@ -205,7 +212,7 @@
                         <h2 class="text-lg font-semibold leading-tight">Mapa de saúde</h2>
                         <p class="mt-1 font-space-mono text-[11px] text-[#8ea79f]">Farm › Sessão › Rig</p>
                     </div>
-                    <span id="ultima_coleta" class="whitespace-nowrap text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>Última coleta</span>
+                    <span id="ultima_coleta2" class="whitespace-nowrap text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i>Última coleta</span>
                 </div>
 
                 <div id="mapa_saude" class="mt-4 flex max-h-140 flex-col gap-4 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-[#207F70] scrollbar-track-transparent">
@@ -352,7 +359,7 @@
             reincidentes_geral.innerHTML = `Todas as farms: <b class="text-[#eaf3f0]">${totalGeral}</b>`
             reincidentes_seta.innerHTML = setaVariacao(totalGeral, anteriorGeral, false)
             reincidentes_anterior.innerHTML = `${MES_ANTERIOR}: ${textoReincidentes(anteriorGeral)} (todas as farms)`
-            colorirMeta("texto_meta_reincidentes", "ic_meta_reincidentes", totalGeral <= anteriorGeral)
+            // colorirMeta("texto_meta_reincidentes", "ic_meta_reincidentes", totalGeral <= anteriorGeral)
 
             if (dados.dia_horario) {
                 horario_valor.innerHTML = `${dados.dia_horario.dia} · ${dados.dia_horario.hora}`
@@ -422,6 +429,9 @@
             let caixa = document.getElementById("mapa_saude")
             let lista = resposta.farms
 
+            document.getElementById("ultima_coleta2").innerHTML = resposta.gerado_em
+                ? '<i class="fa-regular fa-clock mr-1"></i>Última coleta: ' + new Date(resposta.gerado_em).toLocaleTimeString("pt-BR")
+                : "Sem dados do ETL"
             document.getElementById("ultima_coleta").innerHTML = resposta.gerado_em
                 ? '<i class="fa-regular fa-clock mr-1"></i>Última coleta: ' + new Date(resposta.gerado_em).toLocaleTimeString("pt-BR")
                 : "Sem dados do ETL"
@@ -712,6 +722,9 @@
     document.getElementById("rel_inicio").max = dataIso(hojeData)
     document.getElementById("rel_fim").max = dataIso(hojeData)
 
+    document.getElementById("data_hoje").innerHTML += new Date().toLocaleDateString("pt-BR", {
+    day: "2-digit", month: "long"
+    })
     // lista as farms no filtro do grafico  -YasminEloitaNascimento
     function carregarFarms() {
         fetch(`/farms/list/${idEmpresa}`).then(r => r.json()).then(lista => {
