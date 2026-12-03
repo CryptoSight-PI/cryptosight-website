@@ -84,7 +84,7 @@
             </div>
         </section>
 
-        <section class="mt-6 grid grid-cols-[1fr_340px] items-stretch gap-6">
+        <section class="mt-6 grid grid-cols-[1fr_380px] items-stretch gap-6">
 
             <!-- Farms em alerta -->
             <div class="cartao p-6">
@@ -102,12 +102,9 @@
                 <div class="cartao p-6">
                     <h2 class="text-sm font-semibold">Resumo de conectividade</h2>
                     <p class="mt-1 text-xs text-suave">Estado atual das máquinas</p>
-                    <div class="relative mx-auto mt-4 h-40 w-40">
-                        <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90">
-                            <circle cx="60" cy="60" r="50" fill="none" stroke-width="12" class="stroke-offline/40"></circle>
-                            <circle id="arcoOnline" cx="60" cy="60" r="50" fill="none" stroke-width="12" stroke-linecap="butt" class="stroke-online" stroke-dasharray="0 314.16"></circle>
-                        </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <div class="relative mt-4 h-44">
+                        <canvas id="graficoConectividade" role="img" aria-label="Gráfico de conectividade das máquinas"></canvas>
+                        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                             <span id="percentOnline" class="text-3xl font-bold">0%</span>
                             <span class="rotulo">Online</span>
                         </div>
@@ -130,6 +127,7 @@
 
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
     <script src="../js/overview-noc.js"></script>
 </body>
 </html>

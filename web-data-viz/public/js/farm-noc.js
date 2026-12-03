@@ -635,10 +635,17 @@ function pegarIdEmpresa() {
     return sessionStorage.ID_EMPRESA;
 }
 
+<<<<<<< HEAD
 //function estaLogado() {
  //   var id = sessionStorage.ID_EMPRESA;
  //   return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
 //}
+=======
+// function estaLogado() {
+//     var id = sessionStorage.ID_EMPRESA;
+//     return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
+// }
+>>>>>>> 0978b626bfaad87699eba40a10df68d9a1293300
 
 function buscarJson(url) {
     return fetch(url).then(function (resposta) {
