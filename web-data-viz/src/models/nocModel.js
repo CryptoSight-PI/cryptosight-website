@@ -129,7 +129,7 @@ function buscarUltimasColetas(idsMaquinas) {
 
     var instrucao = `
         SELECT id_maquina, MAX(data_hora_coleta) AS ultima
-        FROM coleta_rede
+        FROM integridade_rede
         WHERE id_maquina IN (${idsMaquinas.join(",")})
         GROUP BY id_maquina;
     `;
@@ -264,7 +264,7 @@ var PONTOS_DO_GRAFICO = 60;
 async function historicoDeTrafego(idEmpresa, idMaquina) {
     var instrucao = `
         SELECT c.data_hora_coleta, c.download_mbps, c.upload_mbps
-        FROM coleta_rede c
+        FROM integridade_rede c
         JOIN maquina m ON m.id = c.id_maquina
         JOIN sessao s ON s.id = m.id_sessao
         JOIN farm f ON f.id = s.id_farm

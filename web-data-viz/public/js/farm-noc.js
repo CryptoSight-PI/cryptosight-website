@@ -1,7 +1,6 @@
-
-var URL_LISTA_FARMS = "/farms/list/"; 
-var URL_PAINEL_FARM = "/noc/painel/";  
-var URL_TRAFEGO = "/noc/trafego/";     
+var URL_LISTA_FARMS = "/farms/list/";
+var URL_PAINEL_FARM = "/noc/painel/";
+var URL_TRAFEGO = "/noc/trafego/";
 var URL_LOGIN = "login.html";
 
 var STATUS = {
@@ -16,7 +15,6 @@ var ORDEM_ALERTA = { offline: 0, critico: 1, atencao: 2 };
 var maquinasPorId = {};
 
 var maquinaAbertaId = null;
-
 function escaparHtml(texto) {
     return String(texto)
         .replace(/&/g, "&amp;")
@@ -25,26 +23,52 @@ function escaparHtml(texto) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
 }
+function pegarStatus(status) {
+    return STATUS[status] || { texto: status || "Desconhecido", classe: "badge bg-borda/60 text-suave" };
+}
+function definirTexto(id, texto) {
+    var elemento = document.getElementById(id);
+    if (elemento) {
+        elemento.textContent = texto;
+    }
+}
+
+function definirHtml(id, html) {
+    var elemento = document.getElementById(id);
+    if (elemento) {
+        elemento.innerHTML = html;
+    }
+}
+function paraNumero(valor) {
+    if (valor === null || valor === undefined || valor === "") {
+        return null;
+    }
+    var n = Number(valor);
+    return isNaN(n) ? null : n;
+}
 
 function formatarMs(valor) {
-    if (valor === null || valor === undefined) {
+    var n = paraNumero(valor);
+    if (n === null) {
         return "—";
     }
-    return valor + " ms";
+    return n + " ms";
 }
 
 function formatarPerda(valor) {
-    if (valor === null || valor === undefined) {
+    var n = paraNumero(valor);
+    if (n === null) {
         return "—";
     }
-    return valor.toFixed(1) + "%";
+    return n.toFixed(1) + "%";
 }
 
 function formatarMbps(valor) {
-    if (valor === null || valor === undefined) {
+    var n = paraNumero(valor);
+    if (n === null) {
         return "—";
     }
-    return valor.toFixed(1) + " Mbps";
+    return n.toFixed(1) + " Mbps";
 }
 
 function formatarTempoRelativo(dataIso) {
@@ -53,6 +77,10 @@ function formatarTempoRelativo(dataIso) {
     }
 
     var segundos = Math.max(0, Math.round((Date.now() - new Date(dataIso).getTime()) / 1000));
+
+    if (isNaN(segundos)) {
+        return "—";
+    }
 
     if (segundos < 60) {
         return "há " + segundos + (segundos === 1 ? " segundo" : " segundos");
@@ -78,9 +106,8 @@ function formatarDataCompleta(dataIso) {
     }
     return new Date(dataIso).toLocaleString("pt-BR");
 }
-
 function montarLinha(maquina) {
-    var status = STATUS[maquina.status];
+    var status = pegarStatus(maquina.status);
     var ip = "—";
 
     if (maquina.ip) {
@@ -96,7 +123,7 @@ function montarLinha(maquina) {
         + "<span>" + formatarMs(maquina.latenciaMs) + "</span>"
         + "<span>" + formatarPerda(maquina.perdaPct) + "</span>"
         + "<span>" + formatarMs(maquina.jitterMs) + "</span>"
-        + "<span><span class='" + status.classe + "'>" + status.texto + "</span></span>"
+        + "<span><span class='" + status.classe + "'>" + escaparHtml(status.texto) + "</span></span>"
         + "<span class='text-online'>›</span>"
         + "</button>";
 }
@@ -123,7 +150,7 @@ function montarCampo(rotulo, valor, extra) {
 
 function montarDiagnostico(maquina) {
     var classeMotivo = maquina.status === "atencao" ? "badge bg-alerta/15 text-alerta" : "badge bg-offline/15 text-offline";
-    var motivos = maquina.motivos || [];
+    var motivos = Array.isArray(maquina.motivos) ? maquina.motivos : [];
 
     if (maquina.status === "offline") {
         return "<span class='badge bg-offline/15 text-offline'>Sem heartbeat válido</span>";
@@ -145,7 +172,7 @@ function montarDiagnostico(maquina) {
 }
 
 function montarModal(maquina) {
-    var status = STATUS[maquina.status];
+    var status = pegarStatus(maquina.status);
     var online = maquina.status !== "offline";
     var trafego = maquina.trafego || {};
 
@@ -161,7 +188,7 @@ function montarModal(maquina) {
         + "<div>"
         + "<p class='rotulo'>Detalhes da máquina</p>"
         + "<h2 id='modalNome' class='mt-1 text-2xl font-bold'>" + escaparHtml(maquina.nome) + "</h2>"
-        + "<span class='mt-2 " + status.classe + "'>" + status.texto + "</span>"
+        + "<span class='mt-2 " + status.classe + "'>" + escaparHtml(status.texto) + "</span>"
         + "</div>"
         + "<button type='button' data-fechar class='cursor-pointer rounded-lg border border-borda px-3 py-1.5 text-sm text-suave transition-colors hover:text-texto' aria-label='Fechar'>✕</button>"
         + "</div>"
@@ -194,7 +221,7 @@ function montarModal(maquina) {
 
         + "<div class='mt-4 rounded-lg border border-borda bg-fundo/40 p-4'>"
         + "<h3 class='text-sm font-semibold'>Network traffic</h3>"
-        + "<p class='mb-3 mt-0.5 text-xs text-suave'>Métricas provenientes do coletor Python / psutil — integração a confirmar</p>"
+        + "<p class='mb-3 mt-0.5 text-xs text-suave'>Métricas provenientes do coletor Python / psutil</p>"
         + "<div class='grid grid-cols-2 gap-3'>"
         + "<div><p class='rotulo flex items-center gap-2'><span class='inline-block h-0.5 w-4 rounded-full' style='background:" + COR_DOWNLOAD + "'></span>Download</p><p class='mt-1 text-2xl font-bold'>" + formatarMbps(trafego.downloadMbps) + "</p></div>"
         + "<div><p class='rotulo flex items-center gap-2'><span class='inline-block h-0.5 w-4 rounded-full' style='background:" + COR_UPLOAD + "'></span>Upload</p><p class='mt-1 text-2xl font-bold'>" + formatarMbps(trafego.uploadMbps) + "</p></div>"
@@ -203,11 +230,6 @@ function montarModal(maquina) {
         + "</div>";
 }
 
-// ------------------------------------------------------------
-// Gráfico de upload e download (Chart.js)
-// Dados: historico = [{ hora (ISO), downloadMbps, uploadMbps }] (vem de GET /noc/trafego/...)
-// Cores validadas para fundo escuro (diferença entre elas segura para daltonismo)
-// ------------------------------------------------------------
 var COR_DOWNLOAD = "#12a87f";
 var COR_UPLOAD = "#9a6bef";
 var COR_SUPERFICIE = "#0a211a";
@@ -217,7 +239,6 @@ var COR_GRADE = "rgba(27, 74, 59, 0.7)";
 var COR_TEXTO = "#e8f5f0";
 var COR_TEXTO_SUAVE = "#7b9a8f";
 
-// Gráfico que está na tela (guardado para poder destruir ao fechar ou reabrir o modal)
 var graficoAtual = null;
 
 function destruirGrafico() {
@@ -227,7 +248,6 @@ function destruirGrafico() {
     }
 }
 
-// Usa textContent (nunca innerHTML) para que nenhum texto vindo da API vire HTML
 function criarElemento(tag, classe, texto) {
     var elemento = document.createElement(tag);
     if (classe) {
@@ -278,7 +298,6 @@ function criarTabelaTrafego(historico) {
     return caixa;
 }
 
-// Plugin: linha vertical que acompanha o ponto selecionado (mouse ou teclado)
 var pluginGuiaVertical = {
     id: "guiaVertical",
     beforeDatasetsDraw: function (grafico) {
@@ -303,7 +322,6 @@ var pluginGuiaVertical = {
     }
 };
 
-// Plugin: nome de cada série ao lado do último ponto (some se as duas linhas terminam coladas)
 var pluginNomesFinais = {
     id: "nomesFinais",
     afterDatasetsDraw: function (grafico) {
@@ -311,8 +329,7 @@ var pluginNomesFinais = {
             var dados = grafico.getDatasetMeta(i).data;
             return dados[dados.length - 1];
         });
-
-        if (pontos.length < 2 || Math.abs(pontos[0].y - pontos[1].y) < 14) {
+        if (pontos.length < 2 || !pontos[0] || !pontos[1] || isNaN(pontos[0].y) || isNaN(pontos[1].y) || Math.abs(pontos[0].y - pontos[1].y) < 14) {
             return;
         }
 
@@ -331,10 +348,13 @@ var pluginNomesFinais = {
 function desenharGraficoTrafego(historico) {
     var area = document.getElementById("graficoTrafego");
 
+    if (!area) {
+        return;
+    }
+
     destruirGrafico();
     area.textContent = "";
-
-    if (historico.length < 2) {
+    if (!Array.isArray(historico) || historico.length < 2) {
         area.appendChild(criarElemento("div", "flex h-40 items-center justify-center rounded-lg border border-dashed border-borda text-xs text-suave", "Sem histórico de tráfego para esta máquina."));
         return;
     }
@@ -344,10 +364,8 @@ function desenharGraficoTrafego(historico) {
         return;
     }
 
-    var n = historico.length;
-    var ultimoIndice = n - 1;
+    var ultimoIndice = historico.length - 1;
 
-    // --- Cabeçalho: legenda e alternância gráfico/tabela
     var cabecalho = criarElemento("div", "mb-2 flex items-center justify-between");
     var legenda = criarElemento("div", "flex items-center gap-4");
     legenda.appendChild(criarItemLegenda(COR_DOWNLOAD, "Download"));
@@ -364,7 +382,6 @@ function desenharGraficoTrafego(historico) {
     cabecalho.appendChild(legenda);
     cabecalho.appendChild(alternar);
 
-    // --- Caixa do gráfico (o Chart.js se ajusta ao tamanho dela) e visão em tabela
     var caixaGrafico = criarElemento("div", "relative h-[220px]");
     var canvas = document.createElement("canvas");
     canvas.tabIndex = 0;
@@ -392,11 +409,10 @@ function desenharGraficoTrafego(historico) {
     area.appendChild(caixaTabela);
     mostrarVisao("grafico");
 
-    // --- Chart.js 
     function montarSerie(nome, campo, cor) {
         return {
             label: nome,
-            data: historico.map(function (p) { return p[campo]; }),
+            data: historico.map(function (p) { return paraNumero(p[campo]); }),
             borderColor: cor,
             backgroundColor: cor,
             borderWidth: 2,
@@ -470,10 +486,12 @@ function desenharGraficoTrafego(historico) {
         plugins: [pluginGuiaVertical, pluginNomesFinais]
     });
 
-    // Teclado: as setas percorrem os pontos (mesma informação do mouse)
     var indiceTeclado = ultimoIndice;
 
     function mostrarPonto(i) {
+        if (graficoAtual === null) {
+            return;
+        }
         var elementos = [{ datasetIndex: 0, index: i }, { datasetIndex: 1, index: i }];
         var ponto = graficoAtual.getDatasetMeta(0).data[i];
         graficoAtual.setActiveElements(elementos);
@@ -522,6 +540,7 @@ function abrirModal(idMaquina) {
     modal.classList.add("flex");
     document.body.classList.add("overflow-hidden");
     maquinaAbertaId = idMaquina;
+
     var areaGrafico = document.getElementById("graficoTrafego");
     areaGrafico.appendChild(criarElemento("div", "flex h-40 items-center justify-center text-xs text-suave", "Carregando histórico..."));
 
@@ -551,7 +570,11 @@ function fecharModal() {
 
 function configurarEventosModal() {
     ["listaAlerta", "listaNormais"].forEach(function (idLista) {
-        document.getElementById(idLista).addEventListener("click", function (evento) {
+        var lista = document.getElementById(idLista);
+        if (!lista) {
+            return;
+        }
+        lista.addEventListener("click", function (evento) {
             var linha = evento.target.closest("[data-maquina]");
             if (linha) {
                 abrirModal(Number(linha.getAttribute("data-maquina")));
@@ -559,65 +582,72 @@ function configurarEventosModal() {
         });
     });
 
-    // Fecha no X ou clicando fora da caixa
     document.getElementById("modalMaquina").addEventListener("click", function (evento) {
         if (evento.target.id === "modalMaquina" || evento.target.closest("[data-fechar]")) {
             fecharModal();
         }
     });
 
-    // Fecha com Esc
     document.addEventListener("keydown", function (evento) {
-        if (evento.key === "Escape") {
+        if (evento.key === "Escape" && maquinaAbertaId !== null) {
             fecharModal();
         }
     });
 }
-
 function renderizarPainel(painel) {
+    if (!painel || !Array.isArray(painel.maquinas)) {
+        throw new Error("Resposta do painel sem a lista 'maquinas'");
+    }
+
     var maquinas = painel.maquinas;
+    var nomeFarm = painel.farm && painel.farm.nome ? painel.farm.nome : "Farm";
 
     maquinasPorId = {};
-    maquinas.forEach(function (m) { maquinasPorId[m.id] = m; });
+    maquinas.forEach(function (m) { maquinasPorId[Number(m.id)] = m; });
 
-    // Alerta = tudo que não está normal; piores primeiro, depois ordem alfabética
     var emAlerta = maquinas.filter(function (m) { return m.status !== "normal"; });
     emAlerta.sort(function (a, b) {
-        if (ORDEM_ALERTA[a.status] !== ORDEM_ALERTA[b.status]) {
-            return ORDEM_ALERTA[a.status] - ORDEM_ALERTA[b.status];
+        var ordemA = ORDEM_ALERTA[a.status] !== undefined ? ORDEM_ALERTA[a.status] : 99;
+        var ordemB = ORDEM_ALERTA[b.status] !== undefined ? ORDEM_ALERTA[b.status] : 99;
+        if (ordemA !== ordemB) {
+            return ordemA - ordemB;
         }
-        return a.nome.localeCompare(b.nome, "pt-BR", { numeric: true });
+        return String(a.nome).localeCompare(String(b.nome), "pt-BR", { numeric: true });
     });
 
     var normais = maquinas.filter(function (m) { return m.status === "normal"; });
     normais.sort(function (a, b) {
-        return a.nome.localeCompare(b.nome, "pt-BR", { numeric: true });
+        return String(a.nome).localeCompare(String(b.nome), "pt-BR", { numeric: true });
     });
 
     var offline = maquinas.filter(function (m) { return m.status === "offline"; }).length;
+    document.title = "Cryptosight | " + nomeFarm;
+    definirTexto("breadcrumbFarm", nomeFarm);
+    definirTexto("tituloFarm", nomeFarm);
 
-    document.title = "Cryptosight | " + painel.farm.nome;
-    document.getElementById("breadcrumbFarm").textContent = painel.farm.nome;
-    document.getElementById("tituloFarm").textContent = painel.farm.nome;
+    definirTexto("cardOffline", offline);
+    definirTexto("cardAlerta", emAlerta.length);
+    definirTexto("cardOnline", maquinas.length - offline);
+    definirTexto("cardTotal", maquinas.length);
 
-    document.getElementById("cardOffline").textContent = offline;
-    document.getElementById("cardAlerta").textContent = emAlerta.length;
-    document.getElementById("cardOnline").textContent = maquinas.length - offline;
-    document.getElementById("cardTotal").textContent = maquinas.length;
-
-    document.getElementById("listaAlerta").innerHTML = emAlerta.length > 0
+    definirHtml("listaAlerta", emAlerta.length > 0
         ? emAlerta.map(montarLinha).join("")
-        : montarVazio("Nenhuma máquina em alerta nesta farm.");
+        : montarVazio("Nenhuma máquina em alerta nesta farm."));
 
-    document.getElementById("listaNormais").innerHTML = normais.length > 0
+    definirHtml("listaNormais", normais.length > 0
         ? normais.map(montarLinha).join("")
-        : montarVazio("Nenhuma máquina normal nesta farm.");
+        : montarVazio("Nenhuma máquina normal nesta farm."));
 }
 
 function renderizarSelect(farms, idAtual) {
     var select = document.getElementById("selectFarm");
+    if (!select || !Array.isArray(farms)) {
+        return;
+    }
+
     select.innerHTML = farms.map(function (farm) {
-        var selecionada = farm.id === idAtual ? " selected" : "";
+        // CORREÇÃO: Number() porque o id pode vir como string e === falharia
+        var selecionada = Number(farm.id) === idAtual ? " selected" : "";
         return "<option value='" + farm.id + "'" + selecionada + ">" + escaparHtml(farm.nome) + "</option>";
     }).join("");
 
@@ -635,17 +665,10 @@ function pegarIdEmpresa() {
     return sessionStorage.ID_EMPRESA;
 }
 
-<<<<<<< HEAD
-//function estaLogado() {
- //   var id = sessionStorage.ID_EMPRESA;
- //   return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
-//}
-=======
-// function estaLogado() {
-//     var id = sessionStorage.ID_EMPRESA;
-//     return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
-// }
->>>>>>> 0978b626bfaad87699eba40a10df68d9a1293300
+function estaLogado() {
+    var id = sessionStorage.ID_EMPRESA;
+    return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
+}
 
 function buscarJson(url) {
     return fetch(url).then(function (resposta) {
@@ -674,8 +697,8 @@ function carregarPagina() {
         .then(renderizarPainel)
         .catch(function (erro) {
             console.error(erro);
-            document.getElementById("listaAlerta").innerHTML = montarVazio("Não foi possível carregar os dados desta farm.");
-            document.getElementById("listaNormais").innerHTML = "";
+            definirHtml("listaAlerta", montarVazio("Não foi possível carregar os dados desta farm."));
+            definirHtml("listaNormais", "");
         });
 }
 
