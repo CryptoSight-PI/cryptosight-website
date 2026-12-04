@@ -314,7 +314,7 @@ function getKPIs(id_farm, period) {
         sum(em.shares_rejeitados) as shares_rejeitados,
         sum(em.shares_stale) as shares_stale,
         count(distinct m.id) as maquinas_count,
-        count(em.timestamp_medicao) as medicoes_count,
+        count(em.criacao) as medicoes_count,
 
         round(
             (sum(em.shares_aceitos) * 100) / 
@@ -335,8 +335,8 @@ function getKPIs(id_farm, period) {
             select latencia_pool
             from medicao_rede mr
             where mr.id_farm = f.id
-            and mr.timestamp_medicao >= ${intervalExpr}
-            order by mr.timestamp_medicao desc
+            and mr.criacao >= ${intervalExpr}
+            order by mr.criacao desc
             limit 1
         ) as latencia_pool
     from eficiencia_maquina em
@@ -346,7 +346,7 @@ function getKPIs(id_farm, period) {
         on m.id_sessao = s.id
     join farm as f
         on f.id = s.id_farm
-    where em.timestamp_medicao >= ${intervalExpr}
+    where em.criacao >= ${intervalExpr}
     and f.id = ?;
     `;
 
@@ -364,8 +364,9 @@ function getEficiencia(id_farm, period) {
         em.shares_stale as shares_stale,
         -- return explicit ISO-like timestamp with Brasilia offset so frontend
         -- always receives an unambiguous string (e.g. 2026-11-30T17:56:18-03:00)
-        -- date_format(em.timestamp_medicao, '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao
-        em.timestamp_medicao as timestamp_medicao
+        -- return explicit ISO-like timestamp with Brasilia offset so frontend
+        -- always receives an unambiguous string (e.g. 2026-11-30T17:56:18-03:00)
+        date_format(em.criacao, '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao
         from eficiencia_maquina em
     join maquina as m
         on em.id_maquina = m.id
@@ -373,9 +374,9 @@ function getEficiencia(id_farm, period) {
         on m.id_sessao = s.id
     join farm as f
         on f.id = s.id_farm
-    where em.timestamp_medicao >= ${intervalExpr}
+    where em.criacao >= ${intervalExpr}
     and f.id = ?
-    order by em.timestamp_medicao asc;
+    order by em.criacao asc;
     `;
 
     console.log("Executando SQL Eficiencia: \n" + instrucaoSql, id_farm);
@@ -386,7 +387,7 @@ function getEficienciaAggregated(id_farm, period, bucketSeconds) {
     var intervalExpr = buildIntervalExpr(period);
     var instrucaoSql = `
     select
-        date_format(from_unixtime(floor(unix_timestamp(min(em.timestamp_medicao))/ ${bucketSeconds}) * ${bucketSeconds}), '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao,
+        date_format(from_unixtime(floor(unix_timestamp(min(em.criacao))/ ${bucketSeconds}) * ${bucketSeconds}), '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao,
         round(avg(em.hashrate),2) as hashrate,
         sum(em.shares_aceitos) as shares_aceitos,
         sum(em.shares_rejeitados) as shares_rejeitados,
@@ -398,9 +399,9 @@ function getEficienciaAggregated(id_farm, period, bucketSeconds) {
         on m.id_sessao = s.id
     join farm as f
         on f.id = s.id_farm
-    where em.timestamp_medicao >= ${intervalExpr}
+    where em.criacao >= ${intervalExpr}
     and f.id = ?
-    group by floor(unix_timestamp(em.timestamp_medicao)/ ${bucketSeconds})
+    group by floor(unix_timestamp(em.criacao)/ ${bucketSeconds})
     order by timestamp_medicao asc;
     `;
 
@@ -413,11 +414,11 @@ function getMedicaoRede(id_farm, period) {
     var instrucaoSql = `
     select id, id_farm, latencia_pool, latencia_dns, latencia_gateway,
     -- return explicit ISO-like timestamp with Brasilia offset so frontend parses consistently
-    date_format(timestamp_medicao, '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao
+    date_format(criacao, '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao
     from medicao_rede
     where id_farm = ?
-    and timestamp_medicao >= ${intervalExpr}
-    order by timestamp_medicao asc;
+    and criacao >= ${intervalExpr}
+    order by criacao asc;
     `;
 
     console.log("Executando SQL Medicao Rede: \n" + instrucaoSql, id_farm);
@@ -428,12 +429,12 @@ function getMedicaoRedeAggregated(id_farm, period, bucketSeconds) {
     var intervalExpr = buildIntervalExpr(period);
     var instrucaoSql = `
     select
-        date_format(from_unixtime(floor(unix_timestamp(min(timestamp_medicao))/ ${bucketSeconds}) * ${bucketSeconds}), '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao,
+        date_format(from_unixtime(floor(unix_timestamp(min(criacao))/ ${bucketSeconds}) * ${bucketSeconds}), '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao,
         round(avg(latencia_pool),2) as latencia_pool
     from medicao_rede
     where id_farm = ?
-    and timestamp_medicao >= ${intervalExpr}
-    group by floor(unix_timestamp(timestamp_medicao)/ ${bucketSeconds})
+    and criacao >= ${intervalExpr}
+    group by floor(unix_timestamp(criacao)/ ${bucketSeconds})
     order by timestamp_medicao asc;
     `;
 

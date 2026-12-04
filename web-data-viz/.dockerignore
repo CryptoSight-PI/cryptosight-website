@@ -3,3 +3,5 @@ node_modules
 .env
 package-lock.json
 npm-debug.log
+
+subir-cryptosight.sh

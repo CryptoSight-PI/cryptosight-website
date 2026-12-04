@@ -206,22 +206,19 @@ function renderizarSelect(farms) {
     });
 }
 
-function pegarIdEmpresa() {
-    return sessionStorage.ID_EMPRESA;
-}
+// function pegarIdEmpresa() {
+//     return sessionStorage.ID_EMPRESA;
+// }
 
 // Sem empresa na sessão (ou com o texto "undefined" que o sessionStorage guarda quando o login não trouxe o id)
-<<<<<<< HEAD
 //function estaLogado() {
 //    var id = sessionStorage.ID_EMPRESA;
 //    return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
 //}
-=======
-// function estaLogado() {
-//     var id = sessionStorage.ID_EMPRESA;
-//     return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
-// }
->>>>>>> 0978b626bfaad87699eba40a10df68d9a1293300
+function estaLogado() {
+    var id = sessionStorage.ID_EMPRESA;
+    return id !== undefined && id !== null && id !== "" && id !== "undefined" && id !== "null";
+}
 
 function mostrarDados(farms) {
     renderizarSelect(farms);
@@ -229,12 +226,12 @@ function mostrarDados(farms) {
 }
 
 function carregarPagina() {
-    if (!estaLogado()) {
-        window.location = URL_LOGIN;
-        return;
-    }
-
-    fetch(URL_RESUMO_FARMS + pegarIdEmpresa())
+    // if (!estaLogado()) {
+    //     window.location = URL_LOGIN;
+    //     return;
+    // }
+    let idEmpresa = sessionStorage.ID_EMPRESA
+    fetch(URL_RESUMO_FARMS + idEmpresa)
         .then(function (resposta) {
             if (!resposta.ok) {
                 throw new Error("Erro " + resposta.status);
