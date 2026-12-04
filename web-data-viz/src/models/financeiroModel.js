@@ -22,17 +22,40 @@ async function buscarDadosBlockchain() {
 async function buscarCotacaoBitcoin() {
     try {
         var resposta = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=brl");
+        if (!resposta.ok) {
+            throw new Error("CoinGecko HTTP " + resposta.status);
+        }
+
         var dadosPreco = await resposta.json();
         var cotacao = Number(dadosPreco?.bitcoin?.brl);
 
         if (!Number.isFinite(cotacao)) {
-            throw new Error("Cotacao invalida");
+            throw new Error("Cotacao invalida na CoinGecko");
         }
 
         return cotacao;
     } catch (erro) {
-        console.log("Falha ao buscar cotacao do bitcoin. Usando fallback.", erro.message);
-        return 300000;
+        console.log("Falha ao buscar cotacao na CoinGecko.", erro.message);
+
+        try {
+            var respostaCoinbase = await fetch("https://api.coinbase.com/v2/exchange-rates?currency=BTC");
+
+            if (!respostaCoinbase.ok) {
+                throw new Error("Coinbase HTTP " + respostaCoinbase.status);
+            }
+
+            var dadosCoinbase = await respostaCoinbase.json();
+            var cotacaoCoinbase = Number(dadosCoinbase?.data?.rates?.BRL);
+
+            if (!Number.isFinite(cotacaoCoinbase)) {
+                throw new Error("Cotacao invalida na Coinbase");
+            }
+
+            return cotacaoCoinbase;
+        } catch (erroCoinbase) {
+            console.log("Falha ao buscar cotacao na Coinbase. Usando fallback.", erroCoinbase.message);
+            return 300000;
+        }
     }
 }
 
