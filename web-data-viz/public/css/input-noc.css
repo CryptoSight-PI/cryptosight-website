@@ -14,7 +14,7 @@
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-html { font-size: 18px; }
+html { font-size: 16px; }
 
 @layer components {
     .cartao { @apply rounded-xl border border-borda bg-cartao; }
