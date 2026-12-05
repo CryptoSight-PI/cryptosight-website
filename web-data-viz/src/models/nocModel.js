@@ -333,7 +333,7 @@ function getKPIs(id_farm, period) {
         /* last measured pool latency for this farm within the requested interval */
         , (
             select latencia_pool
-            from medicao_rede mr
+            from medicao_latencia_pool mr
             where mr.id_farm = f.id
             and mr.criacao >= ${intervalExpr}
             order by mr.criacao desc
@@ -415,7 +415,7 @@ function getMedicaoRede(id_farm, period) {
     select id, id_farm, latencia_pool, latencia_dns, latencia_gateway,
     -- return explicit ISO-like timestamp with Brasilia offset so frontend parses consistently
     date_format(criacao, '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao
-    from medicao_rede
+    from medicao_latencia_pool
     where id_farm = ?
     and criacao >= ${intervalExpr}
     order by criacao asc;
@@ -431,7 +431,7 @@ function getMedicaoRedeAggregated(id_farm, period, bucketSeconds) {
     select
         date_format(from_unixtime(floor(unix_timestamp(min(criacao))/ ${bucketSeconds}) * ${bucketSeconds}), '%Y-%m-%dT%H:%i:%s-03:00') as timestamp_medicao,
         round(avg(latencia_pool),2) as latencia_pool
-    from medicao_rede
+    from medicao_latencia_pool
     where id_farm = ?
     and criacao >= ${intervalExpr}
     group by floor(unix_timestamp(criacao)/ ${bucketSeconds})
