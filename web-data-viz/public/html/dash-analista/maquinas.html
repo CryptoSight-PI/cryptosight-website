@@ -91,7 +91,7 @@
     </div>
 
     <!-- Cabeçalho -->
-    <div id="cabecalho" class="hidden md:flex border-b border-[#207F70] flex flex-row justify-between p-5 pl-10 pr-15 place-content-center">
+    <div id="cabecalho" class="hidden md:flex border-b border-[#207F70] flex flex-row justify-between p-5 pl-5 pr-5 lg:pl-10 lg:pr-15 flex-wrap gap-3 place-content-center">
         <div class="flex flex-row gap-5">
             <div class="bg-[#207F70] rounded-2xl pl-4 pr-6 pt-3 pb-3 flex flex-row">
                 <img src="../../assets/imgs/bitdeer-logo.svg" alt="">
@@ -114,22 +114,22 @@
         </div>
     </div>
 
-    <div class="ml-10 mt-7 mr-15 mb-1 flex flex-row items-center gap-2 text-sm font-space-mono text-[#A0B5AC]">
-        <span id="nome_farm" class="text-white font-semibold text-2xl">...</span>
-        <span class="text-[#207F70] text-2xl">></span>
-        <span id="nome_sessao" class="text-white font-semibold text-2xl">...</span>
-        <span class="text-[#207F70] text-2xl">></span>
-        <span class="text-2xl text-white font-semibold">Rig</span>
-        <span id="id_rig" class="text-white font-semibold text-2xl"></span>
+    <div class="ml-3 sm:ml-5 lg:ml-10 mt-5 lg:mt-7 mr-3 lg:mr-15 mb-1 flex flex-row flex-wrap items-center gap-2 text-sm font-space-mono text-[#A0B5AC]">
+        <span id="nome_farm" class="text-white font-semibold text-lg sm:text-2xl">...</span>
+        <span class="text-[#207F70] text-lg sm:text-2xl">></span>
+        <span id="nome_sessao" class="text-white font-semibold text-lg sm:text-2xl">...</span>
+        <span class="text-[#207F70] text-lg sm:text-2xl">></span>
+        <span class="text-lg sm:text-2xl text-white font-semibold">Rig</span>
+        <span id="id_rig" class="text-white font-semibold text-lg sm:text-2xl"></span>
     </div>
 
-    <p class="sm:px-5 lg:pl-15 lg:pr-10 text-[11px] text-[#A0B5AC] flex items-center gap-4 justify-end mr-5">
+    <p class="px-3 sm:px-5 lg:pl-15 lg:pr-10 text-[11px] text-[#A0B5AC] flex flex-wrap items-center gap-x-4 gap-y-1 justify-start sm:justify-end sm:mr-5">
         <span>Meta ideal:</span>
         <span><i class="fa-solid fa-bullseye mr-1" style="color:#00E6A6"></i>verde = cumprida</span>
         <span><i class="fa-solid fa-bullseye mr-1" style="color:#A0B5AC"></i>cinza = não cumprida</span>
     </p>
 
-    <div class="grid grid-cols-4 gap-4 px-3 sm:px-5 lg:pl-15 lg:pr-10 mt-1">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 gap-4 px-3 sm:px-5 lg:pl-15 lg:pr-10 mt-1">
         <div id="kpi_status" class="rounded-2xl border border-[#207F70] bg-[#0C1F19] border-t-[3px] border-solid p-2.5 sm:p-4 transition-transform duration-300 hover:scale-103">
             <p class="text-sm text-white">Status</p>
             <p id="pico_status" class="font-space-mono font-bold text-2xl sm:text-4xl mt-2"> ... </p>
@@ -173,7 +173,7 @@
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 px-3 sm:px-5 lg:pl-15 lg:pr-10 mt-2 mb-10">
-        <div class="rounded-2xl border border-[#207F70] bg-[#0C1F19] p-5 min-w-0">
+        <div class="rounded-2xl border border-[#207F70] bg-[#0C1F19] p-3 sm:p-5 min-w-0">
             <div class="flex flex-wrap justify-between gap-3 mb-4">
                 <div>
                     <p class="text-lg">Picos ao longo do tempo</p>
@@ -195,11 +195,11 @@
             </div>
         </div>
 
-        <div class="rounded-2xl border border-[#207F70] bg-[#0C1F19] p-5 min-w-0 flex flex-col xl:h-full">
-            <div class="flex items-start justify-between mb-4 gap-3">
+        <div class="rounded-2xl border border-[#207F70] bg-[#0C1F19] p-3 sm:p-5 min-w-0 flex flex-col xl:h-full">
+            <div class="flex flex-col sm:flex-row items-start justify-between mb-4 gap-3">
                 <div>
                     <h3 class="text-white text-lg font-semibold">Estado atual dos componentes</h3>
-                        <button id="btn_virar_todos" style="margin-top:6px;padding:4px 12px;font-size:12px;border-radius:999px;border:1px solid #00E6A6;background:#144840;color:#00E6A6;"><i class="fa-solid fa-hand-pointer" style="margin-right:6px"></i>CLIQUE EM CADA CARD PARA VER 24h, 7d e 30d</button>                    
+                        <button id="btn_virar_todos" style="margin-top:6px;padding:4px 12px;font-size:12px;border-radius:999px;border:1px solid #00E6A6;background:#144840;color:#00E6A6;" class="max-w-full whitespace-normal text-left"><i class="fa-solid fa-hand-pointer" style="margin-right:6px"></i>CLIQUE EM CADA CARD PARA VER 24h, 7d e 30d</button>                    
                         <p class="text-[10px] text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
                         <span style="display:inline-block;width:16px;height:9px;box-sizing:border-box;border:1px dashed rgba(255,255,255,0.75);background:rgba(0,230,166,0.15);border-radius:3px"></span>faixa ideal
                         <span style="display:inline-block;width:2px;height:9px;background:#FF5269;border-radius:1px;margin-left:8px"></span>limites
@@ -217,14 +217,14 @@
 
                 <div id="card_cpu" class="cursor-pointer" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A2935] bg-[#24191B] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A2935] bg-[#24191B] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconecpu" class="fa-solid fa-microchip mr-2 text-[#FF5269]"></i>CPU</span>
                                 <span id="status_cpu" class="text-[#FF5269] text-xs font-semibold">Crítico</span>
                             </div>
                             <div>
                                 <div class="flex items-end justify-between gap-2">
-                                    <p id="cpu_valor" class="text-white text-2xl font-bold">X%</p>
+                                    <p id="cpu_valor" class="text-white text-xl sm:text-2xl font-bold">X%</p>
                                     <p id="meta_cpu" class="text-[11px] text-gray-400 text-right whitespace-nowrap"></p>
                                 </div>
                                 <div class="relative h-1.5 bg-[#263E35] rounded-full mt-1.5">
@@ -235,16 +235,16 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p id="cpu_freq" class="text-gray-400 text-xs">Z GHz</p>
-                                    <p id="lim_cpu" class="text-[10px] text-gray-300 whitespace-nowrap"></p>
+                                    <p id="lim_cpu" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap"></p>
                                 </div>
                             </div>
                             <p id="acao_cpu" class="text-xs text-[#FFB000]"><i class="fa-solid fa-wrench mr-1"></i>Ação sugerida: verificar refrigeração</p>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_cpu_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_cpu_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_cpu_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_cpu_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_cpu_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_cpu_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_cpu" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -252,14 +252,14 @@
 
                 <div id="card_ram" class="cursor-pointer" style="display:none;min-height:0;height:100%" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A2935] bg-[#24191B] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A2935] bg-[#24191B] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconeram" class="fa-solid fa-memory mr-2 text-[#FF5269]"></i>RAM</span>
                                 <span id="status_ram" class="text-[#FF5269] text-xs font-semibold">Crítico</span>
                             </div>
                             <div>
                                 <div class="flex items-end justify-between gap-2">
-                                    <p id="ram_valor" class="text-white text-2xl font-bold">x%</p>
+                                    <p id="ram_valor" class="text-white text-xl sm:text-2xl font-bold">x%</p>
                                     <p id="meta_ram" class="text-[11px] text-gray-400 text-right whitespace-nowrap"></p>
                                 </div>
                                 <div class="relative h-1.5 bg-[#263E35] rounded-full mt-1.5">
@@ -270,16 +270,16 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p class="text-gray-400 text-xs">Memória em uso</p>
-                                    <p id="lim_ram" class="text-[10px] text-gray-300 whitespace-nowrap"></p>
+                                    <p id="lim_ram" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap"></p>
                                 </div>
                             </div>
                             <p id="acao_ram" class="text-xs text-[#FFB000]"><i class="fa-solid fa-wrench mr-1"></i>Ação sugerida: checar processos e swap</p>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_ram_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_ram_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_ram_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_ram_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_ram_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_ram_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_ram" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -287,14 +287,14 @@
 
                 <div id="card_swap" class="cursor-pointer" style="display:none;min-height:0;height:100%" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A5A10] bg-[#241F14] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A5A10] bg-[#241F14] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconeswap" class="fa-solid fa-right-left mr-2 text-[#FFB000]"></i>SWAP</span>
                                 <span id="status_swap" class="text-[#FFB000] text-xs font-semibold">Atenção</span>
                             </div>
                             <div>
                                 <div class="flex items-end justify-between gap-2">
-                                    <p id="swap_valor" class="text-white text-2xl font-bold">x%</p>
+                                    <p id="swap_valor" class="text-white text-xl sm:text-2xl font-bold">x%</p>
                                     <p id="meta_swap" class="text-[11px] text-gray-400 text-right whitespace-nowrap"></p>
                                 </div>
                                 <div class="relative h-1.5 bg-[#263E35] rounded-full mt-1.5">
@@ -305,16 +305,16 @@
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p class="text-gray-400 text-xs"><span id="swap_valor_usado">y /  </span> <span id="swap_valor_total"> z GB </span></p>
-                                    <p id="lim_swap" class="text-[10px] text-gray-300 whitespace-nowrap"></p>
+                                    <p id="lim_swap" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap"></p>
                                 </div>
                             </div>
                             <p id="acao_swap" class="text-xs text-[#FFB000]"><i class="fa-solid fa-wrench mr-1"></i>Ação sugerida: liberar memória</p>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_swap_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_swap_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_swap_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_swap_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_swap_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_swap_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_swap" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -322,28 +322,28 @@
 
                 <div id="card_temperatura" class="cursor-pointer" style="display:none;min-height:0;height:100%" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A5A10] bg-[#241F14] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A5A10] bg-[#241F14] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconetemperatura" class="fa-solid fa-temperature-high mr-2 text-[#FFB000]"></i>Temperatura</span>
                                 <span id="status_temperatura" class="text-[#FFB000] text-xs font-semibold">Atenção</span>
                             </div>
                             <div>
                                 <div class="flex items-end justify-between gap-2">
-                                    <p id="temperatura_valor" class="text-white text-2xl font-bold">X °C</p>
+                                    <p id="temperatura_valor" class="text-white text-xl sm:text-2xl font-bold">X °C</p>
                                     <p id="meta_temperatura" class="text-[11px] text-gray-400 text-right whitespace-nowrap"></p>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p class="text-gray-400 text-xs">Temperatura atual</p>
-                                    <p id="lim_temperatura" class="text-[10px] text-gray-300 whitespace-nowrap"></p>
+                                    <p id="lim_temperatura" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap"></p>
                                 </div>
                             </div>
                             <p id="acao_temperatura" class="text-xs text-[#FFB000]"><i class="fa-solid fa-wrench mr-1"></i>Ação sugerida: checar ventoinhas</p>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_temperatura_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_temperatura_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_temperatura_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_temperatura_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_temperatura_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_temperatura_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_temperatura" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -351,27 +351,27 @@
 
                 <div id="card_gpu" class="cursor-pointer" style="display:none;min-height:0;height:100%" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A5A10] bg-[#241F14] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#7A5A10] bg-[#241F14] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconegpu" class="fa-solid fa-gauge-high mr-2 text-[#FFB000]"></i>GPU <span id="meta_gpu" class="text-[11px] text-gray-400 ml-2"></span></span>
                                 <span id="status_gpu" class="text-[#FFB000] text-xs font-semibold">Atenção</span>
                             </div>
                             <div class="flex justify-between px-2">
-                                <div><p class="text-gray-400 text-xs">Uso</p><p id="gpu_valor_uso" class="text-white text-lg font-bold">X%</p></div>
-                                <div><p class="text-gray-400 text-xs">Potência</p><p id="gpu_valor_potencia" class="text-white text-lg font-bold">Y W</p></div>
-                                <div><p class="text-gray-400 text-xs">Temp.</p><p id="gpu_valor_temperatura" class="text-white text-lg font-bold">Z °C</p></div>
-                                <div><p class="text-gray-400 text-xs">Ventoinha</p><p id="gpu_valor_ventoinha" class="text-white text-lg font-bold">W%</p></div>
+                                <div><p class="text-gray-400 text-xs">Uso</p><p id="gpu_valor_uso" class="text-white text-base sm:text-lg font-bold">X%</p></div>
+                                <div><p class="text-gray-400 text-xs">Potência</p><p id="gpu_valor_potencia" class="text-white text-base sm:text-lg font-bold">Y W</p></div>
+                                <div><p class="text-gray-400 text-xs">Temp.</p><p id="gpu_valor_temperatura" class="text-white text-base sm:text-lg font-bold">Z °C</p></div>
+                                <div><p class="text-gray-400 text-xs">Ventoinha</p><p id="gpu_valor_ventoinha" class="text-white text-base sm:text-lg font-bold">W%</p></div>
                             </div>
                             <div class="flex items-center justify-between gap-2">
                                 <p id="acao_gpu" class="text-xs text-[#FFB000] truncate"><i class="fa-solid fa-wrench mr-1"></i>Ação sugerida: revisar consumo e minerador</p>
-                                <p id="lim_gpu" class="text-[10px] text-gray-300 whitespace-nowrap" title="Limites do uso da GPU"></p>
+                                <p id="lim_gpu" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap" title="Limites do uso da GPU"></p>
                             </div>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span>GPU uso</span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_gpu_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_gpu_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_gpu_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span>GPU uso</span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_gpu_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_gpu_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_gpu_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_gpu" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -379,28 +379,28 @@
 
                 <div id="card_disco" class="cursor-pointer" style="display:none;min-height:0;height:100%" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconedisco" class="fa-solid fa-hard-drive mr-2 text-[#00E6A6]"></i>Disco</span>
                                 <span id="status_disco" class="text-[#00E6A6] text-xs font-semibold">Normal</span>
                             </div>
                             <div>
                                 <div class="flex items-end justify-between gap-2">
-                                    <p id="disco_valor" class="text-white text-2xl font-bold">X GB</p>
+                                    <p id="disco_valor" class="text-white text-xl sm:text-2xl font-bold">X GB</p>
                                     <p id="meta_disco" class="text-[11px] text-gray-400 text-right whitespace-nowrap"></p>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p class="text-gray-400 text-xs">Espaço livre</p>
-                                    <p id="lim_disco" class="text-[10px] text-gray-300 whitespace-nowrap"></p>
+                                    <p id="lim_disco" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap"></p>
                                 </div>
                             </div>
                             <p id="acao_disco" class="text-xs text-[#00E6A6]"><i class="fa-solid fa-circle-check mr-1"></i>Ação sugerida: nenhuma</p>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_disco_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_disco_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_disco_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_disco_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_disco_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_disco_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_disco" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -408,28 +408,28 @@
 
                 <div id="card_ventoinha" class="cursor-pointer" style="display:none;min-height:0;height:100%" onclick="this.firstElementChild.classList.toggle('rotate-y-180')">
                     <div class="relative h-full transform-3d transition-transform duration-500">
-                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-between">
+                        <div class="absolute inset-0 backface-hidden rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-between">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-300 text-sm"><i id="iconeventoinha" class="fa-solid fa-fan mr-2 text-[#00E6A6]"></i>Ventoinhas</span>
                                 <span id="status_ventoinha" class="text-[#00E6A6] text-xs font-semibold">Normal</span>
                             </div>
                             <div>
                                 <div class="flex items-end justify-between gap-2">
-                                    <p id="ventoinha_valor" class="text-white text-2xl font-bold">X%</p>
+                                    <p id="ventoinha_valor" class="text-white text-xl sm:text-2xl font-bold">X%</p>
                                     <p id="meta_ventoinha" class="text-[11px] text-gray-400 text-right whitespace-nowrap"></p>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 mt-1.5">
                                     <p class="text-gray-400 text-xs">Velocidade</p>
-                                    <p id="lim_ventoinha" class="text-[10px] text-gray-300 whitespace-nowrap"></p>
+                                    <p id="lim_ventoinha" class="text-[9px] sm:text-[10px] text-gray-300 sm:whitespace-nowrap"></p>
                                 </div>
                             </div>
                             <p id="acao_ventoinha" class="text-xs text-[#00E6A6]"><i class="fa-solid fa-circle-check mr-1"></i>Ação sugerida: nenhuma</p>
                         </div>
-                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-3 flex flex-col justify-center gap-1">
-                            <div class="grid grid-cols-5 text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
-                            <div id="linha_ventoinha_24h" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_ventoinha_7d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
-                            <div id="linha_ventoinha_30d" class="grid grid-cols-5 text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl border border-[#207F70] bg-[#112C24] p-2 sm:p-3 flex flex-col justify-center gap-1">
+                            <div class="grid grid-cols-5 text-[9px] sm:text-[11px] text-gray-400"><span></span><span>Média</span><span>Máx</span><span>Mín</span><span>Desv.</span></div>
+                            <div id="linha_ventoinha_24h" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">24h</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_ventoinha_7d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">7d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
+                            <div id="linha_ventoinha_30d" class="grid grid-cols-5 text-[10px] sm:text-xs font-space-mono"><span class="text-gray-400">30d</span><span>--</span><span>--</span><span>--</span><span>--</span></div>
                             <p id="hist_ventoinha" class="text-[11px] mt-1 pt-1 border-t border-[#207F70]/40 text-gray-400"></p>
                         </div>
                     </div>
@@ -483,6 +483,8 @@
             }
         }
     })
+
+    window.addEventListener("resize", ajustarGrade)
 
     nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
 
@@ -636,7 +638,7 @@
         options: {
             maintainAspectRatio: false,
             scales: {
-                x: { stacked: true, ticks: { autoSkip: false } },
+                x: { stacked: true, ticks: { autoSkip: window.innerWidth < 768, maxRotation: 90 } },
                 y: { stacked: true }
             },
             onClick: function (evento, barras, grafico) {
@@ -792,6 +794,18 @@
         return;
     }
     vazio.style.display = "none";
+        let mobile = window.innerWidth < 640;
+    grade.style.gridTemplateColumns = mobile ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))";
+
+    if (mobile) {
+        grade.style.gridAutoFlow = "row";
+        for (let i = 0; i < visiveis.length; i++) visiveis[i].style.gridColumn = "";
+
+        let alturaMobile = 170;
+        grade.style.gridTemplateRows = `repeat(${visiveis.length}, ${alturaMobile}px)`;
+        grade.style.minHeight = (visiveis.length * alturaMobile + (visiveis.length - 1) * 8) + "px";
+        return;
+    }
 
     // mesma ordem que o CSS vai usar: pelo "order" e, empatando, pela posição no HTML
     visiveis.sort(function (a, b) {
@@ -835,7 +849,7 @@
         }
     }
 
-    let alturaLinha = 140;
+    let alturaLinha = window.innerWidth < 640 ? 175 : 140;
     grade.style.gridTemplateRows = `repeat(${linhas}, minmax(${alturaLinha}px, 1fr))`;
     grade.style.minHeight = (linhas * alturaLinha + (linhas - 1) * 8) + "px";
 }
@@ -961,7 +975,7 @@ function exportarRelatorio() {
 
         if (card.style.display == "none") continue;
 
-        let valor = card.querySelector(".text-2xl");
+        let valor = card.querySelector(".font-bold");
 
         let status = document.getElementById("status_" + nome);
 
