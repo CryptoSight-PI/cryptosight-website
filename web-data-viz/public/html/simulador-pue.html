@@ -235,6 +235,16 @@
 
         button:hover { filter: brightness(1.25); }
 
+        .mobile-menu-button {
+            width: 2.5rem;
+            height: 2.5rem;
+            margin-top: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         .consumo { min-height: 120px; }
 
         .area-grafico {
@@ -277,6 +287,10 @@
             .layout { grid-template-columns: 1fr; }
         }
 
+        @media (max-width: 767px) {
+            body { padding-left: 0; }
+        }
+
         @media (max-width: 500px) {
             main { padding: 16px; }
             .monitoramento-titulo { font-size: 23px; }
@@ -291,7 +305,7 @@
 
 <body>
         <!-- Navbar -->
-    <dialog class="bg-[#0C1F19] flex flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
+    <dialog id="navbar" class="hidden md:flex bg-[#0C1F19] flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
         <img src="../assets/imgs/logo.png" class="absolute self-center-safe justify-self-center-safe h-10 group-hover:h-15 transition-all duration-300 ease-in-out">
 
         <a href="dashboard-financeira.html">
@@ -332,8 +346,33 @@
         </div>
         </a>
     </dialog>
+    <div class="md:hidden bg-[#144840] border-b border-[#207F70] relative">
+        <div class="flex items-center justify-between px-3 py-3">
+            <label class="relative cursor-pointer group" title="Alterar foto" style="margin:0">
+                <img id="foto_usuario" src="../assets/imgs/foto-template.jpg" class="foto-usuario size-11 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="enviarFoto(this)">
+            </label>
+
+            <img src="../assets/imgs/logo.png" alt="Logo CryptoSight" class="h-9">
+
+            <button id="btn_menu_mobile" type="button" onclick="alternarMenuMobile()" class="mobile-menu-button rounded-xl border border-[#207F70] bg-[#0C1F19]/40 active:scale-95 transition">
+                <img src="../assets/icones-dash/menu.svg" alt="Menu" class="h-5 w-5">
+            </button>
+        </div>
+
+        <div id="menu_mobile_lista" class="hidden absolute right-3 top-full mt-2 w-56 rounded-2xl border border-[#207F70] bg-[#0C1F19] shadow-lg overflow-hidden z-50 p-2">
+            <a href="dashboard-financeira.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150">Dashboard</a>
+            <a href="simulador-pue.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#00E6A6] bg-[#144840]">PUE</a>
+            <a href="farm.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Gerenciar Farms</a>
+            <a href="user-register.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Gerenciar Usuários</a>
+            <a href="../index.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Logout</a>
+        </div>
+    </div>
     <!-- Cabeçalho -->
-    <div class="border-b border-[#207F70] flex flex-row justify-between p-5 pl-10 pr-15 place-content-center">
+    <div id="cabecalho" class="hidden md:flex border-b border-[#207F70] flex-row justify-between p-5 pl-10 pr-15 place-content-center">
         <div class="flex flex-row gap-5">
             <div class="bg-[#207F70] rounded-2xl pl-4 pr-6 pt-3 pb-3 flex flex-row">
                 <img src="../assets/imgs/bitdeer-logo.svg" alt="">
@@ -343,7 +382,7 @@
         <div class="flex flex-row align-baseline">
             <p id="nome_usuario" class="font-bold place-self-center mr-3 text-lg">...</p>
             <label class="relative cursor-pointer group" title="Alterar foto" style="margin:0">
-                <img id="foto_usuario" src="../assets/imgs/foto-template.jpg" class="size-15 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <img id="foto_usuario_desktop" src="../assets/imgs/foto-template.jpg" class="foto-usuario size-15 object-cover rounded-4xl border border-[#207F70] p-0.5">
                 <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
                     <i class="fa-solid fa-camera"></i>
                 </span>
@@ -566,6 +605,40 @@
 <script>
     const idEmpresa = Number(sessionStorage.getItem("ID_EMPRESA"));
 
+    function alternarMenuMobile() {
+        const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+        if (!menuMobileLista) {
+            return;
+        }
+
+        menuMobileLista.classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (evento) => {
+        const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+        if (!menuMobileLista || menuMobileLista.classList.contains("hidden")) {
+            return;
+        }
+
+        if (menuMobileLista.contains(evento.target) || evento.target.closest("#btn_menu_mobile")) {
+            return;
+        }
+
+        menuMobileLista.classList.add("hidden");
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) {
+            const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+            if (menuMobileLista) {
+                menuMobileLista.classList.add("hidden");
+            }
+        }
+    });
+
     nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
 
 
@@ -577,7 +650,14 @@
 
     fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`).then(r =>
     r.json()).then(dados => {
-        if (dados.foto) foto_usuario.src = dados.foto + "?v=" + Date.now();
+        if (!dados.foto) {
+            return;
+        }
+
+        const fotosUsuario = document.querySelectorAll(".foto-usuario");
+        fotosUsuario.forEach((foto) => {
+            foto.src = dados.foto + "?v=" + Date.now();
+        });
     })
 
     function enviarFoto(input) {
