@@ -536,7 +536,7 @@
                     ? `<span class="whitespace-nowrap rounded-md border border-[#FF1E3C]/30 bg-[#FF1E3C]/15 px-2.5 py-1 font-space-mono text-[10px] text-[#ef363b]">${f.alertas_abertos} ${f.alertas_abertos == 1 ? "alerta aberto" : "alertas abertos"}</span>`
                     : `<span class="whitespace-nowrap rounded-md border border-[#00E6A6]/30 bg-[#00E6A6]/10 px-2.5 py-1 font-space-mono text-[10px] text-[#00E6A6]">Sem alertas abertos</span>`
 
-                // pontua cada sessão: crítico pesa mais que atenção
+                //pontua por criticidade, critico é mais
                 for (let j = 0; j < f.sessoes.length; j++) {
                     f.sessoes[j].pontos = 0
                     for (let k = 0; k < f.sessoes[j].rigs.length; k++) {

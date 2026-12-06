@@ -163,7 +163,7 @@
 
 
         <div id="kpiLeitura" class="rounded-2xl border border-[#207F70] bg-[#0C1F19] border-t-[3px] border-solid p-2.5 sm:p-4 transition-transform duration-300 hover:scale-103">
-            <p class="text-sm text-white">Leitura mais fora do normal</p>
+            <p class="text-sm text-white">Leitura mais fora do normal <i class="fa-solid fa-circle-info ml-1 text-xs text-[#A0B5AC] cursor-help" title="Z-score mede quantos desvios padrão fora da média"></i></p>
             <p id="kpi_leitura_fora" class="font-space-mono font-bold text-2xl sm:text-3xl mt-2">...</p>
             <p id="detalhe_leitura_fora" class="text-xs text-[#A0B5AC] mt-2">...</p>
             <div class="mt-auto pt-1">
@@ -1333,6 +1333,7 @@ function atualizardash(){
                         icone = "fa-circle-half-stroke";
                     }
 
+                    confiancaPrev.title = "Confiabilidade da previsão"
                     confiancaPrev.style.display = "";
                     confiancaPrev.style.color = cor;
                     confiancaPrev.style.borderColor = cor;
