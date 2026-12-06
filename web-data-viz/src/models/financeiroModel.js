@@ -67,7 +67,7 @@ function calcularRendimentoReais(hashrate, dadosBlockchain, precoBitcoin) {
     }
 
     if (hashrateNumero < 1000000000000) {
-        hashrateNumero = hashrateNumero * (10 ** 6);
+        hashrateNumero = hashrateNumero * (10 ** 12);
     }
 
     var hash = (hashrateNumero * dadosBlockchain.blockReward * 86400) / (dadosBlockchain.difficulty * (2 ** 32));
