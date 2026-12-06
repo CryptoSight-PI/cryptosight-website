@@ -12,9 +12,9 @@
 
 
 </head>
-<body class="h-screen w-screen pl-15 bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white bg-fixed overflow-x-hidden">
+<body class="h-screen w-screen pl-0 md:pl-15 bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white bg-fixed overflow-x-hidden">
     <!-- Navbar -->
-    <dialog class="bg-[#0C1F19] flex flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
+    <dialog id="navbar" class="hidden md:flex bg-[#0C1F19] flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
         <img src="../../assets/imgs/logo.png" class="absolute self-center-safe justify-self-center-safe h-10 group-hover:h-15 transition-all duration-300 ease-in-out">
    
         <a href="../dash-noc/dashboard-noc.html">
@@ -44,10 +44,34 @@
         </div>
         </a>
     </dialog>
+    <div class="md:hidden bg-[#144840] border-b border-[#207F70] relative">
+        <div class="flex items-center justify-between px-3 py-3">
+            <label class="relative cursor-pointer group" title="Alterar foto">
+                <img src="../../assets/imgs/foto-template.jpg" class="size-11 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="enviarFoto(this)">
+            </label>
+
+            <img src="../../assets/imgs/logo.png" alt="Logo CryptoSight" class="h-9">
+
+            <button id="btn_menu_mobile" type="button" onclick="alternarMenuMobile()" style="width:2.5rem;height:2.5rem;margin-top:0;padding:0" class="flex items-center justify-center rounded-xl border border-[#207F70] bg-[#0C1F19]/40 active:scale-95 transition">
+                <img src="../../assets/icones-dash/menu.svg" alt="Menu" class="h-5 w-5">
+            </button>
+        </div>
+
+        <div id="menu_mobile_lista" class="hidden absolute right-3 top-full mt-2 w-56 rounded-2xl border border-[#207F70] bg-[#0C1F19] shadow-lg overflow-hidden z-50 p-2">
+            <a href="../dash-noc/dashboard-noc.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#00E6A6] bg-[#144840]">Métricas de Eficiência</a>
+            <a href="../overview-noc.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Métricas de Rede</a>
+            <a href="../farm-noc.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Farms</a>
+            <a href="../index.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Logout</a>
+        </div>
+    </div>
     <main class="w-full min-h-screen p-6 font-semibold">
 
         <!-- HEADER E FILTRO -->
-        <div class="mb-6 flex items-center justify-between">
+        <div class="mb-6 hidden md:flex items-center justify-between">
 
             <div class="flex flex-row align-baseline">
                 <label class="relative cursor-pointer group" title="Alterar foto">
@@ -194,6 +218,41 @@
 
     </main>
 
+    <script>
+        function alternarMenuMobile() {
+            const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+            if (!menuMobileLista) {
+                return;
+            }
+
+            menuMobileLista.classList.toggle("hidden");
+        }
+
+        document.addEventListener("click", (evento) => {
+            const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+            if (!menuMobileLista || menuMobileLista.classList.contains("hidden")) {
+                return;
+            }
+
+            if (menuMobileLista.contains(evento.target) || evento.target.closest("#btn_menu_mobile")) {
+                return;
+            }
+
+            menuMobileLista.classList.add("hidden");
+        });
+
+        window.addEventListener("resize", () => {
+            if (window.innerWidth >= 768) {
+                const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+                if (menuMobileLista) {
+                    menuMobileLista.classList.add("hidden");
+                }
+            }
+        });
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="../../js/noc-chart.js"></script>
     <!-- When serving the HTML statically (Go Live), point the frontend to the API server below -->
