@@ -113,10 +113,10 @@
                                 })
                             }).then(function (respostaJava) {
                                 console.log("Resposta do Java:", respostaJava.status);
-                                window.location = "user-register.html";
+                                window.location = "dashboard-financeira.html";
                             }).catch(function (erro) {
                                 console.log("Erro ao enviar ID da empresa para o Java:", erro);
-                                window.location = "user-register.html";
+                                window.location = "dashboard-financeira.html";
                             });
                         } else if (json.cargo == "AnalistaNoc") {
                             window.location = "./dash-noc/dashboard-noc.html"

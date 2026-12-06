@@ -1,5 +1,8 @@
 var database = require("../database/config");
 
+const TARIFA_KWH = 0.5;
+const ESCALA_HASHRATE = 6;
+
 async function buscarDadosBlockchain() {
     try {
         var resposta = await fetch("https://pro.startmining.io/api/market-summary");
@@ -66,6 +69,8 @@ function calcularRendimentoReais(hashrate, dadosBlockchain, precoBitcoin) {
         return 0;
     }
 
+    hashrateNumero = hashrateNumero * ESCALA_HASHRATE;
+
     if (hashrateNumero < 1000000000000) {
         hashrateNumero = hashrateNumero * (10 ** 12);
     }
@@ -75,7 +80,7 @@ function calcularRendimentoReais(hashrate, dadosBlockchain, precoBitcoin) {
 }
 
 async function getRendimentoMaquina(id_empresa, tempo) {
-    var instrucaoSql = `SELECT e.id_maquina as maquina, m.id_sessao as sessao, s.id_farm as farm, sum(e.hashrate) as hashrate, date(e.timestamp_medicao) as dia FROM eficiencia_maquina e JOIN maquina m on e.id_maquina = m.id JOIN sessao s on m.id_sessao = s.id JOIN farm f on s.id_farm = f.id WHERE f.id_empresa = ${id_empresa} and date(e.timestamp_medicao) >= DATE_SUB(CURDATE(), INTERVAL ${tempo} DAY) group by date(e.timestamp_medicao), e.id_maquina;`;
+    var instrucaoSql = `SELECT e.id_maquina as maquina, m.id_sessao as sessao, s.id_farm as farm, avg(e.hashrate) as hashrate, date(e.timestamp_medicao) as dia FROM eficiencia_maquina e JOIN maquina m on e.id_maquina = m.id JOIN sessao s on m.id_sessao = s.id JOIN farm f on s.id_farm = f.id WHERE f.id_empresa = ${id_empresa} and date(e.timestamp_medicao) >= DATE_SUB(CURDATE(), INTERVAL ${tempo} DAY) group by date(e.timestamp_medicao), e.id_maquina;`;
 
     console.log("Executando instrução: " + instrucaoSql);
 
@@ -152,7 +157,7 @@ function getAlugueis(id_empresa){
 }
 
 function getGastosEnergia(id_empresa, tempo){
-    instrucaoSql = `SELECT ep.id_maquina as maquina, m.id_sessao as sessao, s.id_farm as farm, date(ep.hora_registro) as dia, sum(ep.soma_energia) as gasto_energia FROM energia_pue ep JOIN maquina m on ep.id_maquina = m.id JOIN sessao s on m.id_sessao = s.id JOIN farm f on s.id_farm = f.id WHERE f.id_empresa = ${id_empresa} and date(ep.hora_registro) >= DATE_SUB(CURDATE(), INTERVAL ${tempo} DAY) GROUP BY ep.id_maquina, m.id_sessao, s.id_farm, date(ep.hora_registro) ORDER BY dia;`
+    instrucaoSql = `SELECT ep.id_maquina as maquina, m.id_sessao as sessao, s.id_farm as farm, date(ep.hora_registro) as dia, avg(ep.soma_energia) * 24 * ${TARIFA_KWH} as gasto_energia FROM energia_pue ep JOIN maquina m on ep.id_maquina = m.id JOIN sessao s on m.id_sessao = s.id JOIN farm f on s.id_farm = f.id WHERE f.id_empresa = ${id_empresa} and date(ep.hora_registro) >= DATE_SUB(CURDATE(), INTERVAL ${tempo} DAY) GROUP BY ep.id_maquina, m.id_sessao, s.id_farm, date(ep.hora_registro) ORDER BY dia;`
     
     console.log("Executando instrução: " + instrucaoSql)
     return database.executar(instrucaoSql);

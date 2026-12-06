@@ -81,7 +81,7 @@
     <div id="cabecalho" class="hidden md:flex border-b border-[#207F70] flex-col md:flex-row justify-between gap-4 p-4 md:p-5 md:pl-10 md:pr-15 place-content-center">
         <div class="hidden md:flex flex-col sm:flex-row gap-3 md:gap-5">
             <div class="bg-[#207F70] rounded-2xl pl-4 pr-4 md:pr-6 pt-3 pb-3 flex flex-row items-center">
-                <img src="../../assets/imgs/bitdeer-logo.svg" alt="">
+                <!-- <img src="../../assets/imgs/bitdeer-logo.svg" alt=""> -->
                 <p id="nome_empresa" class="font-space-mono ml-3 font-semibold text-sm md:text-nowrap place-content-center">...</p>
             </div>
         </div>
@@ -685,6 +685,9 @@
                 })
             ]);
 
+            const respostaPue = await fetch(`/api-java/energia/pue-geral?idEmpresa=${id_empresa}`);
+            const pueAtual = respostaPue.ok ? Number(await respostaPue.json()) : 1;
+
             if (!respostaRendimento.ok) {
                 throw new Error("Erro ao buscar rendimentos da farm");
             }
@@ -760,7 +763,7 @@
 
                 const diaPagamento = formatarAnoMesDia(pagamento.data_hora_pagamento);
                 const valorPagamento = converterParaNumero(pagamento.valor);
-                gastosPorData[diaPagamento] = (gastosPorData[diaPagamento] || 0) + (Number.isFinite(valorPagamento) ? valorPagamento : 0);
+                // gastosPorData[diaPagamento] = (gastosPorData[diaPagamento] || 0) + (Number.isFinite(valorPagamento) ? valorPagamento : 0);
             }
 
             for (let i = 0; i < gastosEnergia.length; i++) {
@@ -771,7 +774,7 @@
                 }
 
                 const diaEnergia = formatarAnoMesDia(gastoEnergia.dia);
-                const valorEnergia = converterParaNumero(gastoEnergia.gasto_energia);
+                const valorEnergia = converterParaNumero(gastoEnergia.gasto_energia) * pueAtual;                
                 const idSessaoEnergia = String(gastoEnergia.sessao);
                 const idMaquinaEnergia = String(gastoEnergia.maquina);
 
@@ -793,7 +796,7 @@
             for (let i = 0; i < diasDoPeriodo.length; i++) {
                 const diaPeriodo = diasDoPeriodo[i];
                 const dataDia = new Date(`${diaPeriodo}T00:00:00`);
-                const diaDoMes = dataDia.getDate();
+                const diasNoMes = new Date(dataDia.getFullYear(), dataDia.getMonth() + 1, 0).getDate();
 
                 for (let j = 0; j < alugueis.length; j++) {
                     const aluguel = alugueis[j];
@@ -802,10 +805,8 @@
                         continue;
                     }
 
-                    if (Number(aluguel.dia_pagamento_aluguel) === diaDoMes) {
-                        const valorAluguel = converterParaNumero(aluguel.aluguel);
-                        gastosPorData[diaPeriodo] = (gastosPorData[diaPeriodo] || 0) + (Number.isFinite(valorAluguel) ? valorAluguel : 0);
-                    }
+                    const valorAluguel = converterParaNumero(aluguel.aluguel);
+                    gastosPorData[diaPeriodo] = (gastosPorData[diaPeriodo] || 0) + (Number.isFinite(valorAluguel) ? valorAluguel / diasNoMes : 0);
                 }
             }
 
