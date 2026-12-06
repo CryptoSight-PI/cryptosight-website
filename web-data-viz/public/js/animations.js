@@ -22,7 +22,7 @@ const observer = new IntersectionObserver((entries) => {
     threshold: 0.2 
 });
 
-document.querySelectorAll('.block').forEach(el => {
+document.querySelectorAll('.blockchain-title').forEach(el => {
     observer.observe(el);
 });
 

@@ -515,7 +515,7 @@ header {
     justify-content:left;
 }
 
-.block {
+.blockchain-title {
     font-family: 'Inter';
     background: linear-gradient(140deg, #7fded0, #207F70, #94c2bb);
     background-clip: text;
@@ -531,7 +531,7 @@ header {
     width: 0;
 }
 
-.block.visivel {
+.blockchain-title.visivel {
     animation: escrever 1s steps(10, end) forwards;
 }
 
@@ -1989,7 +1989,7 @@ footer{
         align-items: center;
     }
 
-    .block {
+    .blockchain-title {
         position: relative;
         top: auto;
         left: auto;
@@ -2465,7 +2465,7 @@ footer{
         padding-right: 6vw;
     }
 
-    .block {
+    .blockchain-title {
         font-size: 34px;
     }
 

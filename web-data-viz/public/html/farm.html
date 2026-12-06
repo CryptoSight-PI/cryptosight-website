@@ -9,9 +9,9 @@
     <link rel="stylesheet" href="../css/output.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body class="pl-20 min-h-screen w-full overflow-x-hidden bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white">
+<body class="pl-0 md:pl-20 min-h-screen w-full overflow-x-hidden bg-linear-135 from-[#0d1412] via-[#09483f] to-[#0d1412] text-white">
         <!-- Navbar -->
-    <dialog class="bg-[#0C1F19] flex flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
+    <dialog id="navbar" class="hidden md:flex bg-[#0C1F19] flex-col group h-screen w-15 hover:w-70 transition-all duration-300 ease-in-out pt-5 z-99 overflow-hidden border-r border-[#207F70]" popover="hint" open>
         <img src="../assets/imgs/logo.png" class="absolute self-center-safe justify-self-center-safe h-10 group-hover:h-15 transition-all duration-300 ease-in-out">
 
         <a href="dashboard-financeira.html">
@@ -52,17 +52,42 @@
         </div>
         </a>
     </dialog>
-    <main class="flex-1 p-10">
-        <div class="flex justify-between mb-10">
+    <div class="md:hidden bg-[#144840] border-b border-[#207F70] relative">
+        <div class="flex items-center justify-between px-3 py-3">
+            <label class="relative cursor-pointer group" title="Alterar foto">
+                <img id="foto_usuario" src="../assets/imgs/foto-template.jpg" class="size-11 object-cover rounded-4xl border border-[#207F70] p-0.5">
+                <span class="absolute inset-0 rounded-4xl bg-black/50 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-camera"></i>
+                </span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="enviarFoto(this)">
+            </label>
+
+            <img src="../assets/imgs/logo.png" alt="Logo CryptoSight" class="h-9">
+
+            <button id="btn_menu_mobile" type="button" onclick="alternarMenuMobile()" class="h-10 w-10 flex items-center justify-center rounded-xl border border-[#207F70] bg-[#0C1F19]/40 active:scale-95 transition">
+                <img src="../assets/icones-dash/menu.svg" alt="Menu" class="h-5 w-5">
+            </button>
+        </div>
+
+        <div id="menu_mobile_lista" class="hidden absolute right-3 top-full mt-2 w-56 rounded-2xl border border-[#207F70] bg-[#0C1F19] shadow-lg overflow-hidden z-50 p-2">
+            <a href="dashboard-financeira.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150">Dashboard</a>
+            <a href="simulador-pue.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">PUE</a>
+            <a href="farm.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#00E6A6] bg-[#144840]">Gerenciar Farms</a>
+            <a href="user-register.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Gerenciar Usuários</a>
+            <a href="../index.html" class="block rounded-xl px-3 py-2 text-base font-inter font-semibold text-[#A0B5AC] hover:bg-[#144840] hover:text-[#00E6A6] transition-all duration-150 mt-1">Logout</a>
+        </div>
+    </div>
+    <main class="flex-1 p-4 md:p-10">
+        <div class="flex justify-between mb-6 md:mb-10">
             <div class="justify-center items-center m-auto">
-                <h1 class="text-3xl font-bold text-white">Gerenciamento de farms</h1>
-                <p class="text-gray-400 text-sm m-auto flex justify-center">Cadastre e gerencie suas unidades de farms</p>
+                <h1 class="text-2xl md:text-3xl font-bold text-white text-center">Gerenciamento de farms</h1>
+                <p class="text-gray-400 text-sm m-auto flex justify-center text-center">Cadastre e gerencie suas unidades de farms</p>
             </div>
         </div>
 
-        <div class="mb-8 flex justify-between">
-            <input id="inputbusca" oninput="buscar()" type="text" placeholder="Pesquisar por nome da farm..." class="w-80 bg-[#0C1F19] text-white px-5 py-3 rounded-xl border border-[#207F70]">
-            <button onclick="abrirModalAdicionarFarm()" class="bg-[#00E6A6] text-black font-bold px-6 py-3 rounded-xl hover:bg-[#00c992] cursor-pointer flex items-center gap-2">
+        <div class="mb-6 md:mb-8 flex flex-col md:flex-row justify-between gap-3">
+            <input id="inputbusca" oninput="buscar()" type="text" placeholder="Pesquisar por nome da farm..." class="w-full md:w-80 bg-[#0C1F19] text-white px-5 py-3 rounded-xl border border-[#207F70]">
+            <button onclick="abrirModalAdicionarFarm()" class="w-full md:w-auto bg-[#00E6A6] text-black font-bold px-6 py-3 rounded-xl hover:bg-[#00c992] cursor-pointer flex items-center justify-center gap-2">
                 + Nova Farm
             </button>
         </div>
@@ -75,7 +100,7 @@
 
         
 
-        <dialog id="modal_adicionar_farm" class="w-fit p-15 m-auto max-w-xl bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm scrollbar-gutter-stable scrollbar-track-transparent scrollbar-thumb-[#207F70]/60">
+        <dialog id="modal_adicionar_farm" class="w-[calc(100vw-2rem)] md:w-fit p-4 md:p-15 m-auto max-w-xl max-h-[90vh] overflow-y-auto bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm scrollbar-gutter-stable scrollbar-track-transparent scrollbar-thumb-[#207F70]/60">
             <h2 class="text-2xl text-white font-bold pb-4">Nova Farm</h2>
             <div>
                 <label class="text-white">Nome da farm</label>
@@ -92,7 +117,7 @@
                 <input id="iptlogradourofarm" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60">
             </div>
 
-            <div class="flex justify-between gap-4">
+            <div class="flex flex-col md:flex-row justify-between gap-4">
                 <div class="w-full">
                     <label class="text-white">Bairro</label>
                     <input id="iptbairrofarm" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60">
@@ -103,7 +128,7 @@
                 </div>
             </div>
 
-            <div class="flex justify-between gap-4">
+            <div class="flex flex-col md:flex-row justify-between gap-4">
                 <div class="w-full">
                     <label class="text-white">UF</label>
                     <select id="iptuffarm" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60"></select>
@@ -147,7 +172,7 @@
                 </div>
             </div>
 
-            <div class="flex justify-between">
+            <div class="flex flex-col sm:flex-row gap-3 sm:justify-between">
                 <button class="p-3 mt-5 text-white bg-[#00E6A6] rounded-2xl font-bold" onclick="adicionarfarm()">CADASTRAR</button>
                 <button class="p-3 mt-5 rounded-2xl border border-[#207F70]/60 text-[#A0B5AC] hover:text-white font-bold cursor-pointer transition-colors" onclick="modal_adicionar_farm.close()">CANCELAR</button>
             </div>
@@ -157,7 +182,7 @@
 
 
 
-        <dialog id="modal_adicionar_sessao" class="w-full p-15 m-auto max-w-xl bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
+        <dialog id="modal_adicionar_sessao" class="w-[calc(100vw-2rem)] md:w-full p-4 md:p-15 m-auto max-w-xl max-h-[90vh] overflow-y-auto bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
             <h2 class="text-2xl text-white font-bold pb-4">Nova Sessão</h2>
             <div>
                 <label class="text-white">Nome da Sessão</label>
@@ -169,7 +194,7 @@
                 <input placeholder="Sessão principal de Asics" id="iptdescsessao" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60">
             </div>
 
-            <div class="flex justify-between">
+            <div class="flex flex-col sm:flex-row gap-3 sm:justify-between">
                 <button class="p-3 mt-5 text-white bg-[#00E6A6] rounded-2xl font-bold" onclick="adicionarsessao()">CADASTRAR</button>
                 <button class="p-3 mt-5 rounded-2xl border border-[#207F70]/60 text-[#A0B5AC] hover:text-white font-bold cursor-pointer transition-colors" onclick="modal_adicionar_sessao.close()">CANCELAR</button>
             </div>
@@ -177,7 +202,7 @@
 
 
 
-        <dialog id="modal_editar_sessao" class="w-full p-15 m-auto max-w-xl bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
+        <dialog id="modal_editar_sessao" class="w-[calc(100vw-2rem)] md:w-full p-4 md:p-15 m-auto max-w-xl max-h-[90vh] overflow-y-auto bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
             <h2 class="text-2xl text-white font-bold pb-4">Editar Sessão</h2>
             <div>
                 <label class="text-white">Nome da Sessão</label>
@@ -189,7 +214,7 @@
                 <input placeholder="Sessão principal de Asics" id="iptdescsessaoeditada" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60">
             </div>
 
-            <div class="flex justify-between">
+            <div class="flex flex-col sm:flex-row gap-3 sm:justify-between">
                 <button class="p-3 mt-5 text-white bg-[#00E6A6] rounded-2xl font-bold" onclick="editarsessao()">EDITAR</button>
                 <button class="p-3 mt-5 rounded-2xl border border-[#207F70]/60 text-[#A0B5AC] hover:text-white font-bold cursor-pointer transition-colors" onclick="modal_editar_sessao.close()">CANCELAR</button>
             </div>
@@ -198,10 +223,10 @@
 
 
 
-        <dialog id="modal_excluir_sessao" class="m-auto max-w-xl p-5 bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
+        <dialog id="modal_excluir_sessao" class="w-[calc(100vw-2rem)] md:w-auto m-auto max-w-xl p-4 md:p-5 bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
             <div>
                 <h1 class="font-bold text-white">Certeza que deseja excluir essa Sessão?</h1>
-                <div class="flex justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:justify-between gap-4">
                     <button class="p-3 mt-5 text-white bg-[#00E6A6] rounded-2xl font-bold" onclick="modal_excluir_sessao.close() ; excluirsessao()">EXCLUIR</button>
                     <button class="p-3 mt-5 rounded-2xl border border-[#207F70]/60 text-[#A0B5AC] hover:text-white font-bold cursor-pointer" onclick="modal_excluir_sessao.close()">CANCELAR</button>
                 </div>
@@ -209,7 +234,7 @@
         </dialog>
 
 
-        <dialog id="modal_editar_farm" class="w-full p-15 m-auto max-w-xl bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
+        <dialog id="modal_editar_farm" class="w-[calc(100vw-2rem)] md:w-full p-4 md:p-15 m-auto max-w-xl max-h-[90vh] overflow-y-auto bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
             <h2 class="text-2xl text-white font-bold pb-4">Editar Farm</h2>
             <div>
                 <label class="text-white">Nome da farm</label>
@@ -226,7 +251,7 @@
                 <input id="iptlogradourofarmeditado" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60">
             </div>
 
-            <div class="flex justify-between gap-4">
+            <div class="flex flex-col md:flex-row justify-between gap-4">
                 <div class="w-full">
                     <label class="text-white">Bairro</label>
                     <input id="iptbairrofarmeditado" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60">
@@ -237,7 +262,7 @@
                 </div>
             </div>
 
-            <div class="flex justify-between gap-4">
+            <div class="flex flex-col md:flex-row justify-between gap-4">
                 <div class="w-full">
                     <label class="text-white">UF</label>
                     <select id="iptuffarmeditado" class="w-full bg-[#101b18] text-white px-3 py-2 rounded-xl border border-[#207F70]/60"></select>
@@ -281,16 +306,16 @@
                 </div>
             </div>
 
-            <div class="flex justify-between">
+            <div class="flex flex-col sm:flex-row gap-3 sm:justify-between">
                 <button class="p-3 mt-5 text-white bg-[#00E6A6] rounded-2xl font-bold cursor-pointer" onclick="editarfarm()">EDITAR</button>
                 <button class="p-3 mt-5 rounded-2xl border border-[#207F70]/60 text-[#A0B5AC] hover:text-white font-bold cursor-pointer transition-colors" onclick="modal_editar_farm.close()">CANCELAR</button>
             </div>
         </dialog>
 
-        <dialog id="modal_excluir_farm" class="m-auto max-w-xl p-5 bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
+        <dialog id="modal_excluir_farm" class="w-[calc(100vw-2rem)] md:w-auto m-auto max-w-xl p-4 md:p-5 bg-[#0C1F19] border border-[#207F70]/60 rounded-2xl backdrop:backdrop-blur-sm">
             <div>
                 <h1 class="font-bold text-white mb-2">Certeza que deseja excluir essa Farm?</h1>
-                <div class="flex justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:justify-between gap-4">
                     <button class="p-3 mt-5 text-white bg-[#00E6A6] rounded-2xl font-bold cursor-pointer" onclick="excluirfarm()">EXCLUIR</button>
                     <button class="p-3 mt-5 rounded-2xl border border-[#207F70]/60 text-[#A0B5AC] hover:text-white font-bold cursor-pointer" onclick="document.getElementById('modal_excluir_farm').close()">CANCELAR</button>
                 </div>
@@ -309,6 +334,70 @@
     let idfarmSessao = null;
     let idsessaoeditada = null;
     let idsessaoexcluida = null;
+
+    function alternarMenuMobile() {
+        const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+        if (!menuMobileLista) {
+            return;
+        }
+
+        menuMobileLista.classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (evento) => {
+        const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+        if (!menuMobileLista || menuMobileLista.classList.contains("hidden")) {
+            return;
+        }
+
+        if (menuMobileLista.contains(evento.target) || evento.target.closest("#btn_menu_mobile")) {
+            return;
+        }
+
+        menuMobileLista.classList.add("hidden");
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) {
+            const menuMobileLista = document.getElementById("menu_mobile_lista");
+
+            if (menuMobileLista) {
+                menuMobileLista.classList.add("hidden");
+            }
+        }
+    });
+
+    fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`).then(r =>
+    r.json()).then(dados => {
+        if (dados.foto) foto_usuario.src = dados.foto + "?v=" + Date.now();
+    })
+
+    function enviarFoto(input) {
+        let arquivo = input.files[0];
+        if (!arquivo) return;
+
+        if (arquivo.size > 2 * 1024 * 1024) {
+            alert("A imagem deve ter ate 2MB.");
+            return;
+        }
+
+        let leitor = new FileReader();
+
+        leitor.onload =  () => {
+            fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ imagem: leitor.result })
+            }).then(r => {
+                    if (!r.ok) throw new Error();
+                    location.reload();
+                }).catch(() => alert("Nao foi possivel salvar a foto."));
+        };
+
+        leitor.readAsDataURL(arquivo);
+    }
 
     function buscar(){
             let texto = inputbusca.value.toLowerCase();
@@ -347,7 +436,7 @@
                             let data = new Date(f.criacao).toLocaleDateString("pt-BR");
 
                             pidfarms.innerHTML += `
-                            <div class="farm w-100 p-6 bg-[#0C1F19] border border-[#207F70] rounded-2xl flex flex-col justify-between">
+                            <div class="farm w-full md:max-w-[25rem] p-4 md:p-6 bg-[#0C1F19] border border-[#207F70] rounded-2xl flex flex-col justify-between">
                                 <div>
                                     <h2 class="text-xl font-bold text-white">${f.nome}</h2>
                                     <p class="text-sm text-gray-400">${f.cidade} - ${f.sigla}</p>
@@ -356,7 +445,7 @@
                                     <p class="text-xs text-gray-400 mb-4">Criado em: ${data}</p>
 
                                     <div class="pt-4 mb-4">
-                                        <div class="flex justify-between items-center mb-2">
+                                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-2 gap-2">
                                             <span class="text-xs font-bold text-[#00E6A6]">SESSÕES DA FARM</span>
                                             <button onclick="abrirModalAdicionarSessao(${f.id})" class="text-xs bg-[#144840] hover:bg-[#1a5e54] text-[#00E6A6] px-2.5 py-1 rounded-lg cursor-pointer">
                                                 + Nova Sessão
@@ -366,7 +455,7 @@
                                     </div>
                                 </div>
 
-                                <div class="flex gap-2">
+                                <div class="flex flex-col sm:flex-row gap-2">
                                     <button onclick="mostrarmodaleditarfarm(${f.id})" class="flex-1 py-2 rounded-lg bg-[#144840] border border-[#207F70]/40 hover:bg-[#1a5e54] text-[#00E6A6] text-xs cursor-pointer flex items-center justify-center gap-1.5">
                                         <i class="fa-solid fa-pen-to-square"></i> Editar Farm
                                     </button>
@@ -634,7 +723,7 @@
 
                 lista.forEach(s => {
                     pid.innerHTML += `
-                        <div class="flex justify-between items-center gap-3
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3
                             bg-[#101b18] p-3 rounded-xl border border-[#207F70]/40">
 
                             <div class="min-w-0">
@@ -646,7 +735,7 @@
                                 </p>
                             </div>
 
-                            <div class="flex items-center gap-2 shrink-0">
+                            <div class="flex items-center gap-2 sm:gap-3 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
                                 <button
                                     onclick="dispositivoabrir(${Number(s.id)})"
                                     class="text-xs bg-[#00E6A6]/10 border border-[#00E6A6]
