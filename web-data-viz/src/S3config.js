@@ -77,7 +77,10 @@ export async function existeArquivo(caminho) {
     }
 }
 
-export function urlPublica(caminho) {
-    let partes = caminho.split("/").map(encodeURIComponent).join("/");
-    return `https://${bucket_gold}.s3.${process.env.AWS_DEFAULT_REGION}.amazonaws.com/${partes}`;
+
+export async function lerArquivo(caminho) {
+    return await s3.send(new GetObjectCommand({
+        Bucket: bucket_gold,
+        Key: caminho
+    }));
 }

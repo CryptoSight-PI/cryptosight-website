@@ -488,15 +488,17 @@
 
     nome_usuario.innerHTML = sessionStorage.NOME_USUARIO
 
-    fetch(`/usuarios/foto/${sessionStorage.ID_USUARIO}`).then(r =>
-    r.json()).then(dados => {
-        if (!dados.foto) return
+    let fotosUsuario = document.querySelectorAll(".foto-usuario")
+    let urlFoto = `/usuarios/foto/${sessionStorage.ID_USUARIO}?v=${Date.now()}`
 
-        let fotosUsuario = document.querySelectorAll(".foto-usuario")
-        for (let i = 0; i < fotosUsuario.length; i++) {
-            fotosUsuario[i].src = dados.foto + "?v=" + Date.now()
+    for (let i = 0; i < fotosUsuario.length; i++) {
+        let semFoto = fotosUsuario[i].src  
+        fotosUsuario[i].onerror = function () {
+            this.onerror = null
+            this.src = semFoto              
         }
-    })
+        fotosUsuario[i].src = urlFoto
+    }
 
     function enviarFoto(input) {
         let arquivo = input.files[0];

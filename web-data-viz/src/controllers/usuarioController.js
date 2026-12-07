@@ -272,7 +272,6 @@ async function montarChaveFoto(idUsuario) {
     return `${empresa.id}/${nomeEmpresa}/fotos/usuarios/${idUsuario}`;
 }
 
-
 async function atualizarFoto(req, res) {
     var idUsuario = Number(req.params.idUsuario);
     var imagem = req.body.imagem;
@@ -297,11 +296,12 @@ async function atualizarFoto(req, res) {
         var chave = await montarChaveFoto(idUsuario);
         if (!chave) return res.status(404).send("Usuário não encontrado");
 
-        var { enviarArquivo, urlPublica } = await import("../S3config.js");
+        var { enviarArquivo } = await import("../S3config.js");
 
         await enviarArquivo(chave, buffer, tipo);
 
-        res.json({ foto: urlPublica(chave) });
+        // url da rota do backend, com ?v= para o navegador nao usar cache da foto antiga
+        res.json({ foto: `/usuarios/foto/${idUsuario}?v=${Date.now()}` });
     } catch (e) { erro(res, e); }
 }
 
@@ -314,20 +314,23 @@ async function buscarFoto(req, res) {
 
     try {
         var chave = await montarChaveFoto(idUsuario);
-        //montar chaves retorna o caminho
         if (!chave) return res.status(404).send("Usuário não encontrado");
 
-        var { existeArquivo, urlPublica } = await import("../S3config.js");
+        var { lerArquivo } = await import("../S3config.js");
 
-        if (!(await existeArquivo(chave))) {
-            return res.json({ foto: null });
-        }
+        var arquivo = await lerArquivo(chave);
 
-        res.json({ foto: urlPublica(chave) });
+        res.setHeader("Content-Type", arquivo.ContentType || "image/jpeg");
+        res.setHeader("Cache-Control", "private, max-age=300");
+        arquivo.Body.pipe(res);
     } catch (e) {
-        erro(res, e); 
+        if (e.name == "NoSuchKey" || e.name == "NotFound") {
+            return res.status(404).send("Usuário sem foto");
+        }
+        erro(res, e);
     }
 }
+
 
 
 module.exports = {

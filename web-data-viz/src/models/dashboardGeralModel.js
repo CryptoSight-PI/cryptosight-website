@@ -1,7 +1,13 @@
 var database = require("../database/config");
 
-// URL do bucket gold  -YasminEloitaNascimento
-const URL_GOLD = process.env.URL_GOLD_env;
+const { S3Client, GetObjectCommand } = require("@aws-sdk/client-s3");
+
+// bucket gold e cliente do S3 -YasminEloitaNascimento
+const BUCKET_GOLD = process.env.AWS_BUCKET_GOLD;
+
+const s3 = new S3Client({
+    region: process.env.AWS_DEFAULT_REGION
+});
 
 //  so valores desta lista entram no SQL (evita SQL injection) -YasminEloitaNascimento
 const JANELAS = { "24h": "24 HOUR", "7d": "7 DAY", "30d": "30 DAY" };
@@ -163,25 +169,28 @@ function alertasAbertosPorFarm(idEmpresa) {
 
 
 
+// busca o json no S3 pela Key (sem URL, sem encodeURI)
+async function buscarJsonS3(caminho) {
+    try {
+        const resposta = await s3.send(new GetObjectCommand({
+            Bucket: BUCKET_GOLD,
+            Key: caminho
+        }));
+
+        const conteudo = await resposta.Body.transformToString();
+        return JSON.parse(conteudo);
+    } catch (erro) {
+        throw new Error(`Arquivo nao encontrado no S3: ${caminho} (${erro.name})`);
+    }
+}
+
 // devolve o json inteiro (com gerado_em) -YasminEloitaNascimento
 async function lerGoldCompleto(caminho) {
-    let resposta = await fetch(encodeURI(`${URL_GOLD}/${caminho}`), { cache: "no-store" });
-
-    if (!resposta.ok) {
-        throw new Error(`Arquivo nao encontrado no S3: ${caminho} (${resposta.status})`);
-    }
-
-    return await resposta.json();
+    return await buscarJsonS3(caminho);
 }
 
 async function lerGold(caminho) {
-    let resposta = await fetch(encodeURI(`${URL_GOLD}/${caminho}`), { cache: "no-store" });
-
-    if (!resposta.ok) {
-        throw new Error(`Arquivo nao encontrado no S3: ${caminho} (${resposta.status})`);
-    }
-
-    let json = await resposta.json();
+    let json = await buscarJsonS3(caminho);
     return json.dados;
 }
 

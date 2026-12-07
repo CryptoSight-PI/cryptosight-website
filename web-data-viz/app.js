@@ -43,7 +43,7 @@ var maquinasRouter = require("./src/routes/maquinas");
 var nomeMaquinaRouter = require("./src/routes/nomeMaquina");
 var javaApiRouter = require("./src/routes/javaApi");
 
-// var bobIARouter = require("./src/routes/bobAIRoute");
+var bobIARouter = require("./src/routes/bobAIRoute");
 
 // var poolApiRouter = require("./src/routes/pool-api");
 
@@ -67,7 +67,7 @@ app.use("/noc", nocRouter);
 app.use("/maquinas", maquinasRouter);
 app.use("/nomeMaquina", nomeMaquinaRouter);
 app.use("/api-java", javaApiRouter); 
-// app.use("/bobIA", bobIARouter);
+app.use("/bobIA", bobIARouter);
 
 
 app.listen(PORTA_APP, function () {

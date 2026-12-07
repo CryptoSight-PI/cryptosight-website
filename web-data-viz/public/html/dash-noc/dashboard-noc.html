@@ -227,11 +227,6 @@
             if (dados.foto) foto_usuario.src = dados.foto + "?v=" + Date.now();
         })
 
-        fetch(`/empresas/buscar/${idEmpresa}`).then((dados) => {
-            dados.json().then(resposta => {
-                nome_empresa.innerHTML = resposta[0].nome_fantasia;
-            })
-        })
 
         function enviarFoto(input) {
             let arquivo = input.files[0];
