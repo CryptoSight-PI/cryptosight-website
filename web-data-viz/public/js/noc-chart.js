@@ -1296,29 +1296,6 @@ function escapeHtml(str) {
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function apiFetch() {
-  // FILTRO DE FARMS
-
-  // FILTRO DE DATA HORA
-
-  // BUSCA DE DADOS WORKERS
-  const ws = new WebSocket('ws://localhost:3333/ws')
-  ws.onmessage = e => {
-  
-  const { workers, sondas } = JSON.parse(e.data)
-  
-  setInterval(() => {
-    console.log("======== DADOS ========");
-    console.log("WORKERS: ", workers)
-    console.log("SONDAS: ", sondas)
-  }, 2000);
-  // atualizar gráficos e KPIs aqui
-}
-  // BUSCA DE DADOS SONDA
-  
-  // PLOTAGEM DOS GRÁFICOS
-}
-
 // function connectWebSocketChannel() {
 
 //   const client = new Client({

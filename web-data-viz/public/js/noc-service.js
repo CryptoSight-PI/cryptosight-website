@@ -1,5 +1,5 @@
 // NOC API fetch helpers
-const API_BASE = (typeof window !== 'undefined' && window.NOC_API_BASE) ? window.NOC_API_BASE : '';
+const API_BASE = 'http://cryptosight.com.br';
 
 function fetchKPIs(farmId = 1, period = '30d') {
   return fetch(`${API_BASE}/noc/kpis/${farmId}?period=${encodeURIComponent(period)}`).then(res => {
